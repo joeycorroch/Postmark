@@ -380,6 +380,26 @@ html.fresh .evrow.got{border:0!important;background:linear-gradient(120deg,#FFE9
 .acct .btns .danger.sure{background:#E8382A!important;color:#fff!important}
 .delnote{display:flex;gap:7px;align-items:flex-start;margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:#B3261E}.delnote svg{flex-shrink:0;margin-top:2px}
 .privlink{display:inline-flex;align-items:center;gap:5px;margin-top:12px;font-size:12.5px;font-weight:700;color:#3E6B57;text-decoration:none}
+.alids ellipse{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 0;animation:ablink 5.2s var(--bd,0s) infinite}
+@keyframes ablink{0%,90%,100%{transform:scaleY(0)}92.5%,94%{transform:scaleY(1)}96.5%{transform:scaleY(0)}}
+.wani.sleep .alids ellipse{animation:none;transform:none}
+.wani.mv-hop svg{animation:amhop 3.4s var(--d,0s) infinite}
+@keyframes amhop{0%,62%,100%{transform:none}68%{transform:scale(1.08,.88)}76%{transform:translateY(-7px) scale(.95,1.07)}84%{transform:scale(1.07,.9)}90%{transform:translateY(-3px) scale(.98,1.03)}95%{transform:none}}
+.wani.mv-waddle svg{animation:amwad 1.6s var(--d,0s) ease-in-out infinite}
+@keyframes amwad{0%,100%{transform:rotate(-5deg)}25%{transform:translateY(-1.2px) rotate(0)}50%{transform:rotate(5deg)}75%{transform:translateY(-1.2px) rotate(0)}}
+.wani.mv-swim svg{animation:amswim 4.2s var(--d,0s) ease-in-out infinite}
+@keyframes amswim{0%,100%{transform:translate(-2px,0) rotate(-2deg)}50%{transform:translate(2.5px,-1.6px) rotate(2deg)}}
+.wani.mv-jelly svg{animation:amjelly 2.6s var(--d,0s) ease-in-out infinite;transform-origin:50% 60%}
+@keyframes amjelly{0%,100%{transform:none}30%{transform:translateY(1px) scale(1.08,.9)}60%{transform:translateY(-4px) scale(.94,1.1)}}
+.wani.mv-perch svg{animation:amperch 3s var(--d,0s) infinite}
+@keyframes amperch{0%,58%,100%{transform:none}64%{transform:rotate(-7deg)}70%{transform:rotate(5deg) translateY(-2px)}76%{transform:rotate(-3deg)}82%{transform:none}88%{transform:translateY(-3px)}93%{transform:none}}
+.wani.mv-chill svg{animation:amchill 3.6s var(--d,0s) ease-in-out infinite}
+@keyframes amchill{0%,100%{transform:none}50%{transform:scale(1.04,.96)}}
+.wani.mv-walk svg{animation:amwalk 5s var(--d,0s) ease-in-out infinite}
+@keyframes amwalk{0%,100%{transform:translateX(-2.5px)}10%{transform:translate(-1.6px,-1.2px) rotate(1.5deg)}20%{transform:translateX(-.6px)}30%{transform:translate(.4px,-1.2px) rotate(-1.5deg)}40%{transform:translateX(1.4px)}50%{transform:translate(2.4px,-1.2px) rotate(1.5deg)}60%{transform:translateX(2.5px)}70%{transform:translate(1.2px,-1px) rotate(-1deg)}85%{transform:translate(-.6px,-1px) rotate(1deg)}}
+.wani.hop svg{animation:anihop .6s cubic-bezier(.3,1.6,.5,1)!important}
+.wani.sleep svg{animation:anisleep 3.6s var(--d,0s) ease-in-out infinite!important}
+@media (prefers-reduced-motion:reduce){.wani svg,.alids ellipse{animation:none!important}}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -4945,10 +4965,14 @@ ANIMALS.push({k:"bird", set:2, where:"New Guinea", name:"Bird of paradise", ll:[
 ANIMALS.push({k:"otter", set:2, where:"Guyana rivers", name:"Giant otter", ll:[4, -59], go:"rupununi", fact:"Giant otters can grow to 1.7 metres long, and families chat with each other using more than 20 different calls.", svg:''});
 ANIMALS.push({k:"bear", set:2, where:"Northern Europe", name:"Brown bear", ll:[58, 36], go:"tallinn", fact:"A brown bear can smell food from several kilometres away, far better than a bloodhound.", svg:''});
 ANIMALS.push({k:"sloth", set:2, where:"Central America", name:"Sloth", ll:[11, -84.5], go:"manuelantonio", fact:"Sloths move so slowly that tiny algae grow in their fur, giving them a green tint that helps them hide.", svg:''});
+/* eyelids drawn over each animal's eyes, so they can blink (and stay shut while asleep) */
+const ANI_LIDS={"kangaroo": "<ellipse cx=\"6.40\" cy=\"-7.90\" rx=\"0.58\" ry=\"0.68\" fill=\"#d87e4a\"/>", "whale": "<ellipse cx=\"-3.40\" cy=\"-0.70\" rx=\"0.78\" ry=\"0.88\" fill=\"#6f9bc0\"/>", "elephant": "<ellipse cx=\"-7.10\" cy=\"-2.50\" rx=\"0.68\" ry=\"0.88\" fill=\"#9fa8b3\"/><ellipse cx=\"-0.60\" cy=\"-2.30\" rx=\"0.78\" ry=\"0.88\" fill=\"#a4abb8\"/>", "llama": "<ellipse cx=\"-6.00\" cy=\"-8.10\" rx=\"0.58\" ry=\"0.68\" fill=\"#efe0cc\"/><ellipse cx=\"-2.20\" cy=\"-7.90\" rx=\"0.58\" ry=\"0.68\" fill=\"#f6e6d3\"/>", "moose": "<ellipse cx=\"1.30\" cy=\"-7.40\" rx=\"0.88\" ry=\"0.98\" fill=\"#835341\"/><ellipse cx=\"6.60\" cy=\"-7.70\" rx=\"0.78\" ry=\"0.88\" fill=\"#835343\"/>", "toucan": "<ellipse cx=\"2.20\" cy=\"-10.00\" rx=\"0.98\" ry=\"1.18\" fill=\"#f4bc3b\"/>", "lemur": "<ellipse cx=\"0.20\" cy=\"-9.40\" rx=\"1.18\" ry=\"1.18\" fill=\"#9aa0a8\"/><ellipse cx=\"4.70\" cy=\"-9.40\" rx=\"1.08\" ry=\"1.18\" fill=\"#9aa0a8\"/>", "redpanda": "<ellipse cx=\"-7.40\" cy=\"-4.00\" rx=\"0.78\" ry=\"0.78\" fill=\"#b2643a\"/><ellipse cx=\"-3.30\" cy=\"-4.40\" rx=\"0.68\" ry=\"0.78\" fill=\"#c97143\"/>", "bear": "<ellipse cx=\"-9.90\" cy=\"-4.80\" rx=\"0.88\" ry=\"0.98\" fill=\"#6f493a\"/><ellipse cx=\"-4.90\" cy=\"-4.80\" rx=\"0.88\" ry=\"0.98\" fill=\"#6e4839\"/>", "penguin": "<ellipse cx=\"-3.90\" cy=\"-7.30\" rx=\"0.68\" ry=\"0.88\" fill=\"#f3f5f8\"/><ellipse cx=\"2.30\" cy=\"-7.20\" rx=\"0.68\" ry=\"0.78\" fill=\"#f3f5f8\"/>", "tiger": "<ellipse cx=\"-8.50\" cy=\"-3.80\" rx=\"0.68\" ry=\"0.78\" fill=\"#fff1e0\"/><ellipse cx=\"-3.00\" cy=\"-3.70\" rx=\"0.78\" ry=\"0.88\" fill=\"#fff1e0\"/>", "kiwi": "<ellipse cx=\"-2.90\" cy=\"-7.20\" rx=\"0.88\" ry=\"0.98\" fill=\"#986a44\"/>", "gorilla": "<ellipse cx=\"1.90\" cy=\"-6.00\" rx=\"0.48\" ry=\"0.58\" fill=\"#8a8d9a\"/><ellipse cx=\"4.80\" cy=\"-6.00\" rx=\"0.58\" ry=\"0.58\" fill=\"#8a8d9a\"/>", "oryx": "<ellipse cx=\"-6.70\" cy=\"-3.00\" rx=\"0.48\" ry=\"0.58\" fill=\"#efece6\"/>", "bird": "<ellipse cx=\"5.50\" cy=\"-10.10\" rx=\"0.68\" ry=\"0.68\" fill=\"#f6c419\"/>", "polarbear": "<ellipse cx=\"-11.60\" cy=\"-8.80\" rx=\"0.58\" ry=\"0.78\" fill=\"#f2f9fd\"/><ellipse cx=\"-6.30\" cy=\"-8.70\" rx=\"0.68\" ry=\"0.68\" fill=\"#f2f9fd\"/>"};
+/* how each animal moves on the map */
+const ANI_MOVE={kangaroo:'hop',kiwi:'hop',lemur:'hop',penguin:'waddle',whale:'swim',turtle:'swim',pig:'swim',otter:'swim',jelly:'jelly',toucan:'perch',bird:'perch',panda:'chill',redpanda:'chill',sloth:'chill',polarbear:'walk',camel:'walk',elephant:'walk',llama:'walk',moose:'walk',oryx:'walk',reindeer:'walk',bear:'walk',tiger:'walk',gorilla:'chill'};
 const ANI_EXTRA={
   whale:{after:`<g fill="none" stroke="#8FDDF5" stroke-width="1.4" stroke-linecap="round"><path d="M-7 -8 q-1 -3 -4 -4"/><path d="M-7 -8 v-5"/><path d="M-7 -8 q1 -3 4 -4"/></g><g fill="#8FDDF5"><circle cx="-11.5" cy="-13" r="1"/><circle cx="-7" cy="-14.5" r="1"/><circle cx="-2.5" cy="-13" r="1"/></g>`},
   penguin:{before:`<ellipse cx="0" cy="11.5" rx="14" ry="3" fill="#F4FBFF" stroke="#2C3A5C" stroke-width="1.1"/><path d="M-9 10.8 q2.4 -2 4.8 0 M4 10.5 q2.4 -2 4.8 0" fill="none" stroke="#B8D8F0" stroke-width="1"/>`}};
-ANIMALS.forEach(a=>{ if(ANI_IMG[a.k]){ const u=blobURL(ANI_IMG[a.k]), x=ANI_EXTRA[a.k]||{}; a.svg=`${x.before||''}<image href="${u}" x="-16" y="-20" width="32" height="32" preserveAspectRatio="xMidYMax meet"/>${x.after||''}`; } });
+ANIMALS.forEach(a=>{ if(ANI_IMG[a.k]){ const u=blobURL(ANI_IMG[a.k]), x=ANI_EXTRA[a.k]||{}; a.svg=`${x.before||''}<image href="${u}" x="-16" y="-20" width="32" height="32" preserveAspectRatio="xMidYMax meet"/>${ANI_LIDS[a.k]?`<g class="alids" style="--bd:${(ANIMALS.indexOf(a)*1.37%5).toFixed(2)}s">${ANI_LIDS[a.k]}</g>`:''}${x.after||''}`; } });
 let animalsSeen=[]; const awake=new Set();
 function animalFact(k, btn){ const a=ANIMALS.find(x=>x.k===k); if(!a) return;
   const woke = btn && btn.classList.contains('sleep'); if(woke){ awake.add(k); btn.classList.remove('sleep'); const z=btn.querySelector('.zz'); if(z) z.remove(); }
@@ -5107,7 +5131,7 @@ setInterval(()=>{ if(document.hidden || typeof level==='undefined' || level!=='w
 function pinsHTML(g){ let out='';
   const SUN=sunNow();
   ANIMALS.forEach((a,i)=>{ const [x,y]=wLL(g,...a.ll), zz=!awake.has(a.k) && sunElev(SUN,a.ll[0],a.ll[1])<-6;
-    out+=`<button class="wani ${zz?'sleep':''}" data-wani="${a.k}" style="left:${(x-15).toFixed(1)}px;top:${(y-15).toFixed(1)}px;--d:${(i*.37).toFixed(2)}s" aria-label="${esc(a.name)}${zz?' (asleep)':''}: tap for a fact"><svg viewBox="-13 -13 26 26" width="30" height="30" aria-hidden="true">${a.svg}</svg>${zz?'<i class="zz" aria-hidden="true">z<b>z</b><u>z</u></i>':''}</button>`; });
+    out+=`<button class="wani mv-${ANI_MOVE[a.k]||'walk'} ${zz?'sleep':''}" data-wani="${a.k}" style="left:${(x-15).toFixed(1)}px;top:${(y-15).toFixed(1)}px;--d:${(i*.37).toFixed(2)}s" aria-label="${esc(a.name)}${zz?' (asleep)':''}: tap for a fact"><svg viewBox="-13 -13 26 26" width="30" height="30" aria-hidden="true">${a.svg}</svg>${zz?'<i class="zz" aria-hidden="true">z<b>z</b><u>z</u></i>':''}</button>`; });
   { BALG=g; const [x,y]=wLL(g,...balloonLL()); out+=`<button class="wball" data-wball style="left:${(x-17).toFixed(1)}px;top:${(y-70).toFixed(1)}px" aria-label="Hot air balloon: tap for today’s quiz">${BALLOON}</button>`; }
   const seen=new Set();
   const seen2=new Set(); if(false) EVENTS.forEach(e=>e.cities.forEach(id=>{ const ev=activeEvent(id); if(!ev||ev.id!==e.id||seen.has(id)||!CITY_LL[id]) return; seen.add(id); const [x,y]=wLL(g,...CITY_LL[id]);
