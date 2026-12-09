@@ -400,6 +400,8 @@ html.fresh .evrow.got{border:0!important;background:linear-gradient(120deg,#FFE9
 .wani.hop svg{animation:anihop .6s cubic-bezier(.3,1.6,.5,1)!important}
 .wani.sleep svg{animation:anisleep 3.6s var(--d,0s) ease-in-out infinite!important}
 @media (prefers-reduced-motion:reduce){.wani svg,.alids ellipse{animation:none!important}}
+.pchips.pcmsgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pchips.pcmsgs button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:8px 10px;border-radius:16px;font-size:12.5px;line-height:1.3;text-align:center}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -6717,10 +6719,12 @@ function openDaily(){
 /* ---------- postcard maker ---------- */
 let pc = {id:null, msg:'', flip:false};
 const cv = v => v.startsWith('var(') ? getComputedStyle(document.documentElement).getPropertyValue(v.slice(4,-1)).trim() : v;
-function presets(C){ const dish=C.eat.split(/[,.]/)[0]; return ['Wish you were here!', `${C.name} is ${C.tags[0]} and I love it.`, `Guess what I tried: ${dish}.`]; }
+/* postcards only carry one of these four messages: no free typing, so nobody can receive anything unkind */
+function presets(C){ const dish=C.eat.split(/[,.]/)[0]; return ['Wish you were here!', `${C.name} is ${C.tags[0]} and I love it.`, `Guess what I tried: ${dish}.`, `Saving you a seat in ${C.name} next time!`]; }
+const pcSafe = (city, msg) => { const C=CITIES[city]; if(!C) return 'Wish you were here!'; const ok=presets(C); return ok.includes(msg)?msg:ok[0]; };
 const sentToday = fid => !!fid && sent.some(p=>p.to===fid && p.date===today());
 const oneADay = fid => toast(`You’ve sent ${friendById(fid).name} a postcard today. You can send another tomorrow.`);
-function openPostcard(id, msg, flip=false, to=null){ if(to && sentToday(to)) to=null; pc={id, msg: msg ?? presets(CITIES[id])[0], flip, to, ph:phCover[id]&&PHU[phCover[id]]?phCover[id]:''}; renderPost(); $('#post').classList.add('on'); }
+function openPostcard(id, msg, flip=false, to=null){ if(to && sentToday(to)) to=null; pc={id, msg: pcSafe(id, msg ?? presets(CITIES[id])[0]), flip, to, ph:phCover[id]&&PHU[phCover[id]]?phCover[id]:''}; renderPost(); $('#post').classList.add('on'); }
 function viewPostcard(m){ pc={id:m.id, msg:m.msg, flip:true, view:m.from, phPath:m.ph||''}; renderPost(); $('#post').classList.add('on'); if(!reduced()) mailArrive();
   if(m.ph) pcRemotePhoto(m.ph).then(u=>{ if(u&&pc&&pc.phPath===m.ph){ pc.phURL=u; const f=$('#pc .pcfront'); if(f){ f.classList.add('phf'); f.style.setProperty('--pcph',`url(${u})`); } } }); }
 function mailArrive(){
@@ -6769,9 +6773,8 @@ function renderPost(){
   <div class="pcform"><label>Send to</label><div class="sendto"><button class="txt ${toF?'':'on'}" data-to="">Share outside the app</button>${friendList().map(f=>`<button class="${pc.to===f.id?'on':''} ${sentToday(f.id)?'done':''}" data-to="${f.id}"><span class="face">${ffaceSVG(f,24)}</span>${f.name}${sentToday(f.id)?'<small>Sent today</small>':''}</button>`).join('')}</div></div>
   ${pcPhotoPickHTML(id)}
   ${envPickHTML(C.c)}
-  <div class="pcform"><label for="pcMsg">Your message</label>
-    <div class="pchips">${presets(C).map((p,i)=>`<button data-preset="${i}" class="${p===msg?'on':''}">${esc(p)}</button>`).join('')}</div>
-    <textarea id="pcMsg" maxlength="120" placeholder="Write something short and sweet">${esc(msg)}</textarea></div>
+  <div class="pcform"><label id="pcMsgL">Pick your message</label>
+    <div class="pchips pcmsgs" role="radiogroup" aria-labelledby="pcMsgL">${presets(C).map((p,i)=>`<button data-preset="${i}" role="radio" aria-checked="${p===msg}" class="${p===msg?'on':''}">${p===msg?L(LU.check,14,3):''}${esc(p)}</button>`).join('')}</div></div>
   <div class="mbtns"><button class="btn navy big" id="pcShare">${toF?L(LU.mail,18)+'Send to '+toF.name:L(LU.share,18)+'Share postcard'}</button><button class="btn line" id="pcSave" ${hasDL?'':'hidden'}>${L(LU.dl,18)}Save image</button></div>`}`;
 }
 const setFlip = f => { pc.flip=f; $('#pc').classList.toggle('flip', f); };
@@ -6779,24 +6782,23 @@ $('#post').addEventListener('click', e=>{
   if(e.target.closest('#pcClose')) return closePost();
   if(e.target.closest('#pcFlip')) return setFlip(!pc.flip);
   const pr=e.target.closest('[data-preset]');
-  if(pr){ pc.msg=presets(CITIES[pc.id])[+pr.dataset.preset]; $('#pcMsg').value=pc.msg; $('#pcOut').textContent=pc.msg;
-    $('#post').querySelectorAll('[data-preset]').forEach(b=>b.classList.toggle('on', b===pr)); return setFlip(true); }
+  if(pr){ pc.msg=presets(CITIES[pc.id])[+pr.dataset.preset]; $('#pcOut').textContent=pc.msg;
+    $('#post').querySelectorAll('[data-preset]').forEach(b=>{ const on=b===pr; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); const sv=b.querySelector('svg'); if(sv&&!on) sv.remove(); if(on&&!sv) b.insertAdjacentHTML('afterbegin', L(LU.check,14,3)); }); return setFlip(true); }
   if(e.target.closest('#pcClose2')) return closePost();
   if(e.target.closest('#pcReply')){ const fid=pc.view; if(sentToday(fid)) return oneADay(fid); return openPostcard(pickPostcardCity(), null, false, fid); }
-  const tb=e.target.closest('[data-to]'); if(tb && tb.dataset.to && sentToday(tb.dataset.to)) return oneADay(tb.dataset.to); if(tb){ pc.to=tb.dataset.to||null; pc.msg=$('#pcMsg').value; return renderPost(); }
+  const tb=e.target.closest('[data-to]'); if(tb && tb.dataset.to && sentToday(tb.dataset.to)) return oneADay(tb.dataset.to); if(tb){ pc.to=tb.dataset.to||null; return renderPost(); }
   if(e.target.closest('#pcShare')){ if(pc.to && sentToday(pc.to)) return oneADay(pc.to); if(pc.to){ const f=friendById(pc.to);
       if(f.real){ if(!SOC.db) return toast('Sign in to send postcards to friends'); const b=$('#pcShare'); b.disabled=true;
-        return pcUploadFor(pc.to).then(ph=>SOC.db.collection('postbox').add({to:pc.to, from:SOC.uid, city:pc.id, msg:String(pc.msg||'').slice(0,140), date:today(), env:envStyle, at:new Date().toISOString(), ...(ph?{ph}:{})}))
+        return pcUploadFor(pc.to).then(ph=>SOC.db.collection('postbox').add({to:pc.to, from:SOC.uid, city:pc.id, msg:pcSafe(pc.id, pc.msg), date:today(), env:envStyle, at:new Date().toISOString(), ...(ph?{ph}:{})}))
           .then(()=>{ sent.unshift({id:pc.id, msg:pc.msg, date:today(), to:pc.to}); keepPC(`Postcard sent to ${f.name}`); })
           .catch(()=>{ b.disabled=false; toast('Couldn’t send just now. Check your connection and try again.'); }); }
       sent.unshift({id:pc.id, msg:pc.msg, date:today(), to:pc.to}); friendReply(pc.to); return keepPC(`Postcard sent to ${f.name}`); } return sharePC(); }
   if(e.target.closest('#pcSave')) return savePC();
-  const pp=e.target.closest('[data-pcph]'); if(pp){ pc.ph=pp.dataset.pcph; pc.msg=$('#pcMsg').value; renderPost(); if(pc.ph) phFullURL(pc.ph).then(u=>{ const f=$('#pc .pcfront'); if(f&&pc.ph&&u) f.style.setProperty('--pcph',`url(${u})`); }); return setFlip(false); }
+  const pp=e.target.closest('[data-pcph]'); if(pp){ pc.ph=pp.dataset.pcph; renderPost(); if(pc.ph) phFullURL(pc.ph).then(u=>{ const f=$('#pc .pcfront'); if(f&&pc.ph&&u) f.style.setProperty('--pcph',`url(${u})`); }); return setFlip(false); }
   const eb=e.target.closest('[data-env]'); if(eb){ const id=eb.dataset.env; if(!envOwned(id)) return toast('Win a weekly challenge to unlock this envelope');
-    envStyle=id; try{ localStorage.setItem('pm-env', id); }catch(err){} pc.msg=$('#pcMsg').value; renderPost(); return toast(`${ENV_STYLES.find(x=>x.id===id).name} envelope selected`); }
+    envStyle=id; try{ localStorage.setItem('pm-env', id); }catch(err){} renderPost(); return toast(`${ENV_STYLES.find(x=>x.id===id).name} envelope selected`); }
 });
-$('#post').addEventListener('input', e=>{ if(e.target.id!=='pcMsg') return; pc.msg=e.target.value; $('#pcOut').textContent=pc.msg;
-  $('#post').querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('on')); if(!pc.flip) setFlip(true); });
+
 function lines(t, w){ const out=[]; let cur=''; t.split(/\s+/).forEach(word=>{ if((cur+' '+word).trim().length>w){ out.push(cur); cur=word; } else cur=(cur+' '+word).trim(); }); if(cur) out.push(cur); return out.slice(0,6); }
 function pcSVG(id, msg, phData){
   const C=CITIES[id], K=COUNTRIES[C.c], col=cv(K.color), ink=phData?'#FFFFFF':cv(K.ink), date=isPast(id)?pastLabel(visited[id]):dUp(visited[id]||today());
@@ -8235,7 +8237,7 @@ function startPostbox(){
       mailSeen2.push(d.id);
       const mdate=/^\d{4}-\d\d-\d\d$/.test(m.date)?m.date:today();
       if(typeof m.from==='string' && CITIES[m.city] && !inbox.some(x=>x.from===m.from && x.date===mdate)){
-        inbox.unshift({from:m.from, id:m.city, msg:String(m.msg||'').slice(0,140), date:mdate, read:false, pid:d.id, ...(typeof m.ph==='string'&&/^[0-9a-f-]{36}\/pc\/[0-9a-f-]{36}\/[a-z0-9]+\.jpg$/.test(m.ph)?{ph:m.ph}:{})});
+        inbox.unshift({from:m.from, id:m.city, msg:pcSafe(m.city, String(m.msg||'')), date:mdate, read:false, pid:d.id, ...(typeof m.ph==='string'&&/^[0-9a-f-]{36}\/pc\/[0-9a-f-]{36}\/[a-z0-9]+\.jpg$/.test(m.ph)?{ph:m.ph}:{})});
         if(!friendIds.includes(m.from)) friendIds.unshift(m.from);
         fresh++; who=m.from; }
       SOC.db.doc('postbox/'+d.id).delete().catch(()=>{});      /* delivered: take it out of the shared box */
