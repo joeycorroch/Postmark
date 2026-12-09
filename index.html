@@ -436,6 +436,19 @@ html.fresh .evrow.got{border:0!important;background:linear-gradient(120deg,#FFE9
 .ptiles button.on em{background:#fff;color:var(--tc)}
 html:not(.fresh) .pcov2{background:var(--ink-navy)}
 .fpair.one{grid-template-columns:1fr!important}
+.fsafe{display:flex;gap:10px;margin:4px 20px 6px}.fsafe button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border:0;border-radius:14px;background:#fff;color:#5D6D75;font:700 13px var(--font-display);box-shadow:0 3px 10px rgba(30,43,51,.07)}
+.fsafe button.blk{color:#C0392B}.fsafe button.sure{background:#E8382A;color:#fff}
+.rules{margin:0 20px 14px;padding:16px;border-radius:22px;background:#fff;box-shadow:0 8px 20px rgba(30,43,51,.08)}
+.rules .rh{display:flex;gap:10px;align-items:center}.rules .ri{width:44px;height:44px;border-radius:14px;background:#E3F6EB;color:#00A35A;display:flex;align-items:center;justify-content:center}
+.rules small{font:800 10px var(--font-body);letter-spacing:.1em;color:#00A35A}.rules b{display:block;font:700 17px var(--font-display);color:var(--ink-navy)}
+.rules ul{margin:12px 0 8px;padding-left:18px;font-size:13.5px;line-height:1.5;color:var(--ink-navy)}.rules li{margin:3px 0}
+.rules p{margin:0 0 12px;font-size:12.5px;line-height:1.45;color:#5D6D75}.rules a{color:#00A35A;font-weight:700}
+.repr{display:flex;flex-direction:column;gap:8px;margin-top:10px}.repr button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(30,43,51,.07);font:600 14px var(--font-body);color:var(--ink-navy);text-align:left}
+.repr button.on{background:#1E2B33;color:#fff}
+.phacts .phrep{flex:none!important;padding:0 14px}
+.blkd{margin:0 20px;padding:14px 16px;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(30,43,51,.06)}.blkd b{font:700 15px var(--font-display)}.blkd p{margin:2px 0 8px;font-size:12.5px;color:#5D6D75}
+.blkd .br{display:flex;align-items:center;gap:10px;padding:6px 0}.blkd .br span:nth-child(2){flex:1;font-weight:600}.blkd .br .face{width:32px;height:32px;border-radius:50%;overflow:hidden}
+.blkd .br button{height:32px;padding:0 12px;border:0;border-radius:999px;background:#EEF4F0;font:700 12px var(--font-display);color:var(--ink-navy)}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -5584,12 +5597,12 @@ const inTripPhoto = (t,p) => t.cities.includes(p.city) && p.date && (!t.start||p
 async function tphFetch(t){ const sid=t.sid; if(!sid||!TOG.sb||!phCloud()) return; TOG.tphAt[sid]=Date.now(); const me=AUTH.user.id;
   try{ let {data,error}=await TOG.sb.from('trip_photos').select('user_id,photo_id,city,taken').eq('trip_id',sid); if(error) throw error; data=data||[];
     const want=photos.filter(p=>p.cloud&&!p.priv&&inTripPhoto(t,p)), mine=data.filter(r=>r.user_id===me), add=want.filter(p=>!mine.some(r=>r.photo_id===p.id)), drop=mine.filter(r=>!want.some(p=>p.id===r.photo_id));
-    if(add.length){ const r=await TOG.sb.from('trip_photos').upsert(add.map(p=>({trip_id:sid, user_id:me, photo_id:p.id, city:p.city, taken:p.date}))); if(!r.error) add.forEach(p=>data.push({user_id:me, photo_id:p.id, city:p.city, taken:p.date})); }
+    if(add.length && termsOk){ const r=await TOG.sb.from('trip_photos').upsert(add.map(p=>({trip_id:sid, user_id:me, photo_id:p.id, city:p.city, taken:p.date}))); if(!r.error) add.forEach(p=>data.push({user_id:me, photo_id:p.id, city:p.city, taken:p.date})); }
     if(drop.length){ await TOG.sb.from('trip_photos').delete().eq('trip_id',sid).eq('user_id',me).in('photo_id',drop.map(r=>r.photo_id)); data=data.filter(r=>!drop.includes(r)); }
     const theirs=data.filter(r=>r.user_id!==me&&CITIES[r.city]);
     if(theirs.length){ const {data:su}=await phCloud().createSignedUrls(theirs.flatMap(r=>[`${r.user_id}/${r.photo_id}_t.jpg`,`${r.user_id}/${r.photo_id}.jpg`]), 3600); const m={}; (su||[]).forEach(x=>{ if(x.signedUrl) m[x.path]=x.signedUrl; });
       theirs.forEach(r=>{ r.thumb=m[`${r.user_id}/${r.photo_id}_t.jpg`]; r.full=m[`${r.user_id}/${r.photo_id}.jpg`]; }); }
-    TOG.tph[sid]=theirs.filter(r=>r.thumb);
+    TOG.tph[sid]=theirs.filter(r=>r.thumb&&!blocked.includes(r.user_id));
   }catch(e){ TOG.tph[sid]=TOG.tph[sid]||[]; console.warn('[trip photos]', e&&e.message); }
   if(!$('#trips').hidden && tripView===t.id) renderTrips(); }
 function tripPhotosHTML(t){ const mine=photos.filter(p=>inTripPhoto(t,p)).sort((a,b)=>a.date<b.date?-1:1), theirs=(t.sid&&TOG.tph[t.sid])||[];
@@ -5604,7 +5617,8 @@ function tripPhotosHTML(t){ const mine=photos.filter(p=>inTripPhoto(t,p)).sort((
 function phOpenFriend(sid, i){ const r=(TOG.tph[sid]||[])[+i]; if(!r) return; const C=CITIES[r.city], f=realFriend(r.user_id);
   let el=$('#phbox'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="phbox" role="dialog" aria-label="Photo"></div>'); el=$('#phbox'); }
   el.innerHTML=`<button class="xbtn" data-phbx aria-label="Close">${L(LU.x,20)}</button><div class="phimg"><img src="${r.full||r.thumb}" alt="Photo from ${esc(C.name)}"></div>
-    <div class="phcap"><span class="fl">${personFace(r.user_id,34)}</span><div><b>${esc(C.name)}</b><small>${esc(f?f.name:'A friend')}’s photo${r.taken?' · '+dLong(r.taken):''}</small></div></div>`;
+    <div class="phcap"><span class="fl">${personFace(r.user_id,34)}</span><div><b>${esc(C.name)}</b><small>${esc(f?f.name:'A friend')}’s photo${r.taken?' · '+dLong(r.taken):''}</small></div></div>
+    <div class="phacts"><button class="btn line" data-phreport="${r.user_id}|trip:${r.photo_id}">${L(LU.shield,18)}Report photo</button></div>`;
   el.classList.add('on'); }
 document.addEventListener('click', e=>{ const f=e.target.closest('[data-tph]'); if(f){ e.stopPropagation(); const [sid,i]=f.dataset.tph.split(':'); return phOpenFriend(sid,i); }
   const w=e.target.closest('[data-wph]'); if(w){ e.stopPropagation(); return flyToCity(w.dataset.wph); }
@@ -5618,7 +5632,7 @@ async function frCovers(){ const b=typeof phCloud==='function'&&phCloud(); const
     const out={}; if(want.length){ const {data:su}=await b.createSignedUrls(want.flatMap(w=>[`${w.uid}/${w.pid}_t.jpg`,`${w.uid}/${w.pid}.jpg`]), 3600); const m={}; (su||[]).forEach(x=>{ if(x.signedUrl) m[x.path]=x.signedUrl; });
       want.forEach(w=>{ const t=m[`${w.uid}/${w.pid}_t.jpg`]; if(t) (out[w.uid]=out[w.uid]||[]).push({city:w.city, thumb:t, full:m[`${w.uid}/${w.pid}.jpg`]||t}); }); }
     for(const k in out) out[k].sort((a,b)=>{ const f=PEOPLE[k]&&PEOPLE[k].cities||{}; return String(f[b.city]||'').localeCompare(String(f[a.city]||'')); });
-    FRPH=out; if(!$('#friends').hidden) renderFriends(); }
+    blocked.forEach(u=>delete out[u]); FRPH=out; if(!$('#friends').hidden) renderFriends(); }
   catch(e){ console.warn('[friend photos]', e&&e.message); } }
 function frPhotosHTML(f){ const ps=FRPH[f.id]||[]; if(!ps.length) return '';
   return `<div class="tsec"><h3>${esc(f.name)}’s stamp photos <span>${ps.length}</span></h3><div class="phgrid">${ps.map((x,i)=>`<button class="phg" data-frph="${f.id}:${i}" style="background-image:url(${x.thumb})" aria-label="${esc(f.name)}’s photo from ${esc(CITIES[x.city].name)}"><span>${esc(CITIES[x.city].short||CITIES[x.city].name)}${visited[x.city]?' ✓':''}</span></button>`).join('')}</div></div>`; }
@@ -5628,7 +5642,7 @@ function frPhotoOpen(uid, i){ const x=(FRPH[uid]||[])[+i]; if(!x) return; const 
   el.innerHTML=`<button class="xbtn" data-phbx aria-label="Close">${L(LU.x,20)}</button><div class="phimg"><img src="${x.full}" alt="${esc(f.name)}’s photo from ${esc(C.name)}">
       ${+i>0?`<button class="phnav l" data-frph="${uid}:${+i-1}" aria-label="Previous photo">${L(LU.left,22,2.6)}</button>`:''}${+i<list.length-1?`<button class="phnav r" data-frph="${uid}:${+i+1}" aria-label="Next photo">${L(LU.left,22,2.6)}</button>`:''}</div>
     <div class="phcap"><span class="fl">${ffaceSVG(f,34)}</span><div><b>${esc(C.name)}</b><small>${esc(f.name)}’s stamp photo${typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)?' · stamped '+dLong(d):''}</small></div></div>
-    <div class="phacts"><button class="btn navy" data-fopen="${x.city}" data-phbx>${L(LU.map,18)}${visited[x.city]?'Open '+esc(C.name):'Add '+esc(C.name)+' to your map'}</button></div>`;
+    <div class="phacts"><button class="btn line phrep" data-phreport="${uid}|stamp:${x.city}" aria-label="Report this photo">${L(LU.shield,18)}</button><button class="btn navy" data-fopen="${x.city}" data-phbx>${L(LU.map,18)}${visited[x.city]?'Open '+esc(C.name):'Add '+esc(C.name)+' to your map'}</button></div>`;
   el.classList.add('on'); }
 document.addEventListener('click', e=>{ const t=e.target.closest('[data-frph]'); if(!t) return; e.stopPropagation(); const [u,i]=t.dataset.frph.split(':'); frPhotoOpen(u,i); }, true);
 document.addEventListener('click', e=>{ const t=e.target.closest('#phbox [data-fopen]'); if(!t) return; e.stopPropagation(); const id=t.dataset.fopen; const el=$('#phbox'); el.classList.remove('on'); el.innerHTML=''; tab('map'); setTimeout(()=>flyToCity(id),250); }, true);
@@ -5701,6 +5715,70 @@ document.addEventListener('change', e=>{ const m=e.target.closest('[data-phmv]')
   const old=p.city; p.city=m.value; p.gps=0; if(phCover[old]===p.id){ const n=phSorted(old)[0]; if(n) phCover[old]=n.id; else delete phCover[old]; } if(!phCover[p.city]) phCover[p.city]=p.id;
   saveState(); refreshCard(); if(!$('#passport').hidden) renderPassport(); toast(`Moved to ${CITIES[p.city].name}`); phOpen(p.id); });
 setTimeout(phLoadThumbs, 600);
+
+
+/* ---------- safety: friend rules, reporting and blocking ---------- */
+function blockedHTML(){ if(!blocked.length) return '';
+  return `<section class="blkd"><b>Blocked travellers</b><p>They can’t add you, send you postcards or see your photos.</p>${blocked.map(u=>{ const f=realFriend(u); return `<div class="br"><span class="face">${ffaceSVG(f,32)}</span><span>${esc(f.missing?'Blocked traveller':f.name)}</span><button data-unblock="${u}">Unblock</button></div>`; }).join('')}</section>`; }
+async function blockUser(uid){ const nm=friendById(uid).name;
+  if(!blocked.includes(uid)) blocked.push(uid);
+  friendIds=friendIds.filter(x=>x!==uid); inbox=inbox.filter(m=>m.from!==uid); friendNotes=friendNotes.filter(n=>n.uid!==uid); delete FRPH[uid];
+  if(friendView===uid) friendView=null; saveState(); renderFriends();
+  if(TOG.sb&&TOG.uid){ try{ const {error}=await TOG.sb.rpc('block_user',{target:uid}); if(error) await TOG.sb.from('friends').delete().eq('owner',TOG.uid).eq('friend',uid); }catch(e){} }
+  toast(`${nm} is blocked. They can’t contact you or see your photos.`); }
+/* each traveller's own friend list on the server, so friendships (and friends' photos) end the moment either person removes or blocks the other */
+let FSYNC=0;
+function friendsSync(){ clearTimeout(FSYNC); FSYNC=setTimeout(async()=>{ if(!TOG.sb||!TOG.uid) return; try{
+    const {data,error}=await TOG.sb.from('friends').select('friend').eq('owner',TOG.uid); if(error) return;
+    const have=(data||[]).map(r=>r.friend), want=friendIds.filter(x=>!blocked.includes(x)&&/^[0-9a-f-]{36}$/.test(x));
+    const add=want.filter(x=>!have.includes(x)), drop=have.filter(x=>!want.includes(x));
+    if(add.length) await TOG.sb.from('friends').upsert(add.map(f=>({owner:TOG.uid, friend:f})),{onConflict:'owner,friend',ignoreDuplicates:true});
+    if(drop.length) await TOG.sb.from('friends').delete().eq('owner',TOG.uid).in('friend',drop);
+  }catch(e){} }, 800); }
+const REPORT_REASONS=[['name','Rude or hurtful name'],['photo','Inappropriate photo'],['bullying','Bullying or threats'],['stranger','I don’t know this person'],['spam','Spam or fake account'],['other','Something else']];
+let REP=null;
+function openReport(o){ REP={...o, reason:o.kind==='photo'?'photo':'', block:false}; renderReport(); requestAnimationFrame(()=>$('#repz')&&$('#repz').classList.add('on')); }
+function renderReport(){ let el=$('#repz'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="repz" class="bqz gmz" role="dialog" aria-label="Report"></div>'); el=$('#repz'); }
+  const f=friendById(REP.uid);
+  el.innerHTML=`<div class="bqc gmc"><div class="gmh"><span class="gmi" style="background:#FFE3DF;color:#E8382A">${L(LU.shield,22)}</span><div><small>REPORT</small><b>${REP.kind==='photo'?'Report this photo':'Report '+esc(f.name)}</b></div><button class="x" data-repx aria-label="Close">${L(LU.x,18)}</button></div>
+    <p class="gsub">What’s wrong? Reports are private: ${esc(f.name)} won’t know who sent it.</p>
+    <div class="repr" role="radiogroup">${REPORT_REASONS.map(([k,t])=>`<button role="radio" aria-checked="${REP.reason===k}" class="${REP.reason===k?'on':''}" data-rep="${k}">${REP.reason===k?L(LU.check,15,3):''}${t}</button>`).join('')}</div>
+    ${f.real?`<label class="phchk"><input type="checkbox" id="repBlock" ${REP.block?'checked':''}><span>Also block ${esc(f.name)}</span></label>`:''}
+    <button class="btn navy phsave" id="repSend" ${REP.reason?'':'disabled'}>${L(LU.check,18,3)}Send report</button></div>`; }
+function closeReport(){ const el=$('#repz'); REP=null; if(!el) return; el.classList.remove('on'); setTimeout(()=>{ if(!el.classList.contains('on')) el.remove(); },300); }
+async function sendReport(){ if(!REP||!REP.reason) return; const r={...REP}; closeReport();
+  const row={reported:/^[0-9a-f-]{36}$/.test(r.uid)?r.uid:null, kind:r.kind, ref:String(r.ref||'').slice(0,200), reason:r.reason};
+  try{ if(STANDALONE&&AUTH.client&&AUTH.user) await AUTH.client.from('reports').insert(row); else if(SOC.db) await SOC.db.collection('reports').add({...row, by:SOC.uid||null, at:new Date().toISOString()}); }catch(e){}
+  toast('Thanks for telling us. We’ll take a look.'); if(r.block) blockUser(r.uid); }
+document.addEventListener('click', e=>{
+  const rp=e.target.closest('[data-phreport]'); if(rp){ e.stopPropagation(); const [uid,ref]=rp.dataset.phreport.split('|'); phClose(); return openReport({uid, kind:'photo', ref}); }
+  const rz=e.target.closest('#repz'); if(!rz) return;
+  if(e.target===rz||e.target.closest('[data-repx]')) return closeReport();
+  const k=e.target.closest('[data-rep]'); if(k){ REP.reason=k.dataset.rep; return renderReport(); }
+  if(e.target.id==='repBlock'){ REP.block=e.target.checked; return; }
+  if(e.target.closest('#repSend')) return sendReport(); }, true);
+/* ---------- Android back button (inside the native app): close what's open, step back, then leave */
+function androidBack(){
+  const on=sel=>{ const el=$(sel); return el&&el.classList.contains('on'); };
+  if(on('#repz')) return closeReport();
+  if(on('#phbox')) return phClose();
+  if(on('#phrev')) return phRevClose();
+  if(on('#livez')) return closeLive();
+  if(on('#gamez')) return closeGame();
+  if(on('#bqz')) return closeBQuiz();
+  if(on('#yir')){ try{ phShowStop(); }catch(e){} $('#yir').classList.remove('on'); $('#yir').innerHTML=''; return; }
+  if(on('#avEd')) return closeAvatar();
+  if(on('#post')) return closePost();
+  if(on('#auth')) return closeAuth();
+  if(on('#srch')) return closeSearch();
+  for(const id of ['#pastSheet','#recap']) if(on(id)){ $(id).classList.remove('on'); return; }
+  if(on('#sheet')) return closeCard();
+  if(!$('#friends').hidden && friendView){ friendView=null; return renderFriends(); }
+  if(!$('#trips').hidden && tripView){ tripView=null; return renderTrips(); }
+  if(!($('#passport').hidden && $('#trips').hidden && $('#friends').hidden)) return tab('map');
+  const b=document.querySelector('[data-back]'); if(b){ b.click(); return; }
+  try{ window.Capacitor.Plugins.App.exitApp(); }catch(e){} }
+try{ if(NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', ()=>androidBack()); }catch(e){}
 
 function openLive(){ const lv=EVENTS.filter(evLive), soon=EVENTS.filter(e=>!evLive(e)).sort((a,b)=>evNextStart(a)<evNextStart(b)?-1:1).slice(0,3);
   let el=$('#livez'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="livez" class="bqz gmz" role="dialog" aria-label="Festivals on now"></div>'); el=$('#livez'); }
@@ -6935,7 +7013,15 @@ const AV_DEFAULT={body:'m', skin:1, eyes:0, eyeS:'round', lashes:'n', brows:'sof
 let AVA = JSON.parse(JSON.stringify(AV_DEFAULT));
 try{ const saved=JSON.parse(localStorage.getItem('pm-av')||'null'); if(saved){ if(!saved.v2){ saved.v2=1; if(saved.outfit==='tee'&&(saved.top===0||saved.top===undefined)){ saved.outfit='traveller'; saved.top=saved.body==='f'?13:3; } if(saved.hair==='short'&&saved.body!=='f') saved.hair='messy'; } AVA={...AVA, ...saved, bio:{...AVA.bio, ...(saved.bio||{})}}; } }catch(e){}
 /* the passport keeps one Name (no surname, date of birth or sex): older passports are merged into it */
-function cleanBio(a){ const b=a&&a.bio; if(!b) return; if(b.sur){ b.given=[b.given,b.sur].filter(Boolean).join(' ').slice(0,32); } b.sur=''; b.dob=''; b.sex=''; }
+const NATIONS='AF:Afghanistan|AL:Albania|DZ:Algeria|AD:Andorra|AO:Angola|AG:Antigua and Barbuda|AR:Argentina|AM:Armenia|AU:Australia|AT:Austria|AZ:Azerbaijan|BS:Bahamas|BH:Bahrain|BD:Bangladesh|BB:Barbados|BY:Belarus|BE:Belgium|BZ:Belize|BJ:Benin|BT:Bhutan|BO:Bolivia|BA:Bosnia and Herzegovina|BW:Botswana|BR:Brazil|BN:Brunei|BG:Bulgaria|BF:Burkina Faso|BI:Burundi|CV:Cabo Verde|KH:Cambodia|CM:Cameroon|CA:Canada|CF:Central African Republic|TD:Chad|CL:Chile|CN:China|CO:Colombia|KM:Comoros|CG:Congo|CD:Congo (DRC)|CR:Costa Rica|CI:Côte d’Ivoire|HR:Croatia|CU:Cuba|CY:Cyprus|CZ:Czechia|DK:Denmark|DJ:Djibouti|DM:Dominica|DO:Dominican Republic|EC:Ecuador|EG:Egypt|SV:El Salvador|GQ:Equatorial Guinea|ER:Eritrea|EE:Estonia|SZ:Eswatini|ET:Ethiopia|FJ:Fiji|FI:Finland|FR:France|GA:Gabon|GM:Gambia|GE:Georgia|DE:Germany|GH:Ghana|GR:Greece|GD:Grenada|GT:Guatemala|GN:Guinea|GW:Guinea-Bissau|GY:Guyana|HT:Haiti|HN:Honduras|HK:Hong Kong|HU:Hungary|IS:Iceland|IN:India|ID:Indonesia|IR:Iran|IQ:Iraq|IE:Ireland|IL:Israel|IT:Italy|JM:Jamaica|JP:Japan|JO:Jordan|KZ:Kazakhstan|KE:Kenya|KI:Kiribati|XK:Kosovo|KW:Kuwait|KG:Kyrgyzstan|LA:Laos|LV:Latvia|LB:Lebanon|LS:Lesotho|LR:Liberia|LY:Libya|LI:Liechtenstein|LT:Lithuania|LU:Luxembourg|MO:Macau|MG:Madagascar|MW:Malawi|MY:Malaysia|MV:Maldives|ML:Mali|MT:Malta|MH:Marshall Islands|MR:Mauritania|MU:Mauritius|MX:Mexico|FM:Micronesia|MD:Moldova|MC:Monaco|MN:Mongolia|ME:Montenegro|MA:Morocco|MZ:Mozambique|MM:Myanmar|NA:Namibia|NR:Nauru|NP:Nepal|NL:Netherlands|NZ:New Zealand|NI:Nicaragua|NE:Niger|NG:Nigeria|KP:North Korea|MK:North Macedonia|NO:Norway|OM:Oman|PK:Pakistan|PW:Palau|PS:Palestine|PA:Panama|PG:Papua New Guinea|PY:Paraguay|PE:Peru|PH:Philippines|PL:Poland|PT:Portugal|PR:Puerto Rico|QA:Qatar|RO:Romania|RU:Russia|RW:Rwanda|KN:Saint Kitts and Nevis|LC:Saint Lucia|VC:Saint Vincent and the Grenadines|WS:Samoa|SM:San Marino|ST:São Tomé and Príncipe|SA:Saudi Arabia|SN:Senegal|RS:Serbia|SC:Seychelles|SL:Sierra Leone|SG:Singapore|SK:Slovakia|SI:Slovenia|SB:Solomon Islands|SO:Somalia|ZA:South Africa|KR:South Korea|SS:South Sudan|ES:Spain|LK:Sri Lanka|SD:Sudan|SR:Suriname|SE:Sweden|CH:Switzerland|SY:Syria|TW:Taiwan|TJ:Tajikistan|TZ:Tanzania|TH:Thailand|TL:Timor-Leste|TG:Togo|TO:Tonga|TT:Trinidad and Tobago|TN:Tunisia|TR:Türkiye|TM:Turkmenistan|TV:Tuvalu|UG:Uganda|UA:Ukraine|AE:United Arab Emirates|GB:United Kingdom|US:United States|UY:Uruguay|UZ:Uzbekistan|VU:Vanuatu|VA:Vatican City|VE:Venezuela|VN:Vietnam|YE:Yemen|ZM:Zambia|ZW:Zimbabwe'.split('|').map(x=>x.split(':'));
+const flagEmoji = cc => cc.length===2 ? String.fromCodePoint(...[...cc.toUpperCase()].map(c=>127397+c.charCodeAt(0))) : '';
+const CITY_NAMES = () => [...new Set(Object.values(CITIES).map(c=>c.name))];
+const safeHome = h => CITY_NAMES().includes(h) ? h : '';
+function matchNation(t){ t=String(t||'').trim().toLowerCase(); if(!t) return ''; const ex=NATIONS.find(([,n])=>n.toLowerCase()===t); if(ex) return ex[1];
+  const alias={british:'United Kingdom',english:'United Kingdom',scottish:'United Kingdom',welsh:'United Kingdom',american:'United States',usa:'United States',uk:'United Kingdom',dutch:'Netherlands',swiss:'Switzerland',french:'France',greek:'Greece',thai:'Thailand',filipino:'Philippines',kiwi:'New Zealand',irish:'Ireland',danish:'Denmark',swedish:'Sweden',spanish:'Spain',turkish:'Türkiye',polish:'Poland',portuguese:'Portugal',chinese:'China',japanese:'Japan',vietnamese:'Vietnam'}; if(alias[t]) return alias[t];
+  const pre=NATIONS.find(([,n])=>t.length>=5&&n.toLowerCase().startsWith(t.slice(0,5))); return pre?pre[1]:''; }
+/* the passport keeps one Name (no surname, date of birth or sex): older passports are merged into it. Home city and nationality must come from the lists */
+function cleanBio(a){ const b=a&&a.bio; if(!b) return; if(b.sur){ b.given=[b.given,b.sur].filter(Boolean).join(' ').slice(0,32); } b.sur=''; b.dob=''; b.sex=''; b.home=safeHome(b.home); b.nat=matchNation(b.nat); }
 cleanBio(AVA);
 function shade(hex,f){ const n=parseInt(hex.slice(1),16), m=c=>Math.max(0,Math.min(255,Math.round(f<0?c*(1+f):c+(255-c)*f)));
   return '#'+[n>>16,(n>>8)&255,n&255].map(c=>m(c).toString(16).padStart(2,'0')).join(''); }
@@ -7332,7 +7418,9 @@ function avPane(){
   const b=draft.bio, f=(k,label,type='text',ph='',mx=24)=>`<label class="fld">${label}<input data-bio="${k}" type="${type}" value="${esc(b[k])}" maxlength="${mx}" placeholder="${ph}" autocomplete="off"></label>`;
   return `<p class="avnote">Everything here is optional and just for fun. It’s saved only in this browser.</p>
     <div class="fpair one">${f('given','Name','text','Alex Rivera',32)}</div>
-    <div class="fpair">${f('nat','Nationality','text','Australian')}${f('home','Home city','text','Sydney')}</div>`;
+    <label class="fld">Nationality<select data-bio="nat"><option value="">Choose a country</option>${NATIONS.map(([cc,n])=>`<option value="${esc(n)}" ${b.nat===n?'selected':''}>${flagEmoji(cc)} ${esc(n)}</option>`).join('')}</select></label>
+    <label class="fld">Home city<select data-bio="home"><option value="">Choose your home city</option>${Object.keys(COUNTRIES).sort((x,y)=>COUNTRIES[x].name.localeCompare(COUNTRIES[y].name)).map(c=>`<optgroup label="${esc(COUNTRIES[c].name)}">${COUNTRIES[c].cities.filter(k=>CITIES[k]).map(k=>`<option value="${esc(CITIES[k].name)}" ${b.home===CITIES[k].name?'selected':''}>${esc(CITIES[k].name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <p class="avnote" style="margin-top:2px">Don’t see your home city? Pick the nearest one.</p>`;
 }
 function renderAv(){
   const y=$('#avEd .avpane')?.scrollTop||0;
@@ -7374,7 +7462,7 @@ $('#avEd').addEventListener('click', e=>{
     handStamp({x:r.x+r.w-26, y:r.y+26, s:.5, c:'PT', hit:()=>{ photoStamped=true; ph.classList.add('stamped'); }}).then(()=>{ stamping=false; toast('Passport updated'); });
   }
 });
-$('#avEd').addEventListener('input', e=>{ const k=e.target.dataset.bio; if(k && draft) draft.bio[k]=e.target.value.slice(0,24); });
+$('#avEd').addEventListener('input', e=>{ const k=e.target.dataset.bio; if(k && draft) draft.bio[k]=e.target.value.slice(0,k==='given'?32:60); });
 $('#avEd').addEventListener('change', e=>{ const k=e.target.dataset.bio; if(k && draft) draft.bio[k]=e.target.value; });
 
 /* ---------- app icon: the logo's stamp, globe and postmark, simplified to read at 29 px ---------- */
@@ -7652,7 +7740,7 @@ async function togPoll(){
     /* 1. someone added your code: you're friends both ways */
     const {data:links}=await sb.from('friend_links').select('id,from_user').eq('to_user',me);
     let newF=[];
-    for(const l of links||[]){ if(!friendIds.includes(l.from_user)){ friendIds.unshift(l.from_user); newF.push(l.from_user); }
+    for(const l of links||[]){ if(blocked.includes(l.from_user)){ sb.from('friend_links').delete().eq('id',l.id).then(()=>{},()=>{}); continue; } if(!friendIds.includes(l.from_user)){ friendIds.unshift(l.from_user); newF.push(l.from_user); }
       if(!friendNotes.some(n=>n.uid===l.from_user) && newF.includes(l.from_user)) friendNotes.unshift({uid:l.from_user, at:new Date().toISOString(), seen:false});
       sb.from('friend_links').delete().eq('id',l.id).then(()=>{},()=>{}); }
     if(newF.length){ await loadFriends(true); await loadPeople(newF); renderFriends(); saveState(); tone(0,'triangle',880,.1,.12); tone(.12,'triangle',1320,.14,.1);
@@ -7912,12 +8000,12 @@ const SAMPLE_FRIENDS = [
    visited:{mexicocity:'2021-06-01', oaxaca:'2023-10-30', cancun:'2024-02-14', marrakech:'2024-10-02', fes:'2024-10-05', salvador:'2025-02-10', rio:'2025-02-14', saopaulo:'2025-02-18', lisbon:'2025-08-01'}}
 ];
 /* Real friends: ids live in your private passport; their public cards live in the shared `people` collection. */
-let friendIds=[], mailSeen2=[], friendNotes=[];
+let friendIds=[], mailSeen2=[], friendNotes=[], blocked=[], termsOk='';
 const PEOPLE={};                 /* uid -> public card, fetched fresh, never stored */
 const SOC={db:null, uid:null, unsub:null, lastCard:'', loadedAt:0};
 const knownCities = o => { const out={}; Object.keys(o||{}).forEach(k=>{ if(CITIES[k]) out[k]=String(o[k]||''); }); return out; };
-const realFriend = uid => { const p=PEOPLE[uid]; return {id:uid, real:true, missing:!p, name:String((p&&p.given)||'Traveller').slice(0,24), home:String((p&&p.home)||'').slice(0,40), av:(p&&typeof p.av==='object'&&p.av)||{}, visited:knownCities(p&&p.cities), code:p&&p.code}; };
-const friendList = () => [...friendIds.map(realFriend), ...(DEMO?SAMPLE_FRIENDS:[])];
+const realFriend = uid => { const p=PEOPLE[uid]; return {id:uid, real:true, missing:!p, name:String((p&&p.given)||'Traveller').slice(0,24), home:safeHome(String((p&&p.home)||'')), av:(p&&typeof p.av==='object'&&p.av)||{}, visited:knownCities(p&&p.cities), code:p&&p.code}; };
+const friendList = () => [...friendIds.filter(x=>!blocked.includes(x)).map(realFriend), ...(DEMO&&!friendIds.filter(x=>!blocked.includes(x)).length?SAMPLE_FRIENDS:[])];
 const friendById = id => SAMPLE_FRIENDS.find(x=>x.id===id) || realFriend(id);
 const fav = f => ({...AV_DEFAULT, ...f.av, bio:{...AV_DEFAULT.bio}});
 const ffaceSVG = (f,w) => avatarSVG(fav(f), w);
@@ -7991,14 +8079,18 @@ function renderFriends(){ saveState();
       ${frPhotosHTML(f)}
       <div class="tsec"><h3>You’ve both been to</h3><div class="fchips both">${st.both.map(cityChip).join('')||'<span class="tmeta">No shared cities yet</span>'}</div></div>
       <div class="tsec"><h3>${esc(f.name)} recommends <span>cities you haven’t stamped</span></h3><div class="fchips theirs">${st.theirs.map(cityChip).join('')||'<span class="tmeta">You’ve been everywhere they have</span>'}</div></div>
+      ${f.real?`<div class="fsafe"><button data-freport="${f.id}">${L(LU.shield,15)}Report</button><button class="blk" data-fblock="${f.id}">${L(LU.x,15)}Block</button></div>`:''}
       <div class="tsec">${sentToday(f.id)?`<button class="btn line big" style="width:100%" id="fSend">${L(LU.check,18,3)}Postcard sent today · send another tomorrow</button>`:`<button class="btn navy big" style="width:100%" id="fSend">${L(LU.mail,18)}Send ${esc(f.name)} a postcard</button>`}</div></div>`;
   } else {
-    $('#friends').innerHTML=`<div id="fscroll"><div class="thead"><div><span class="eyebrow">Postmark</span><h1>Friends</h1><p>${friendIds.length} friend${friendIds.length===1?'':'s'}${DEMO?' · plus sample friends (demo mode)':''}</p></div></div>
+    $('#friends').innerHTML=`<div id="fscroll"><div class="thead"><div><span class="eyebrow">Postmark</span><h1>Friends</h1><p>${friendIds.length} friend${friendIds.length===1?'':'s'}${DEMO&&!friendIds.length?' · plus sample friends until you add your own':''}</p></div></div>
       ${STANDALONE&&!ACCT.signedIn?`<div class="fsign"><div class="fst"><span class="face">${avatarSVG(AVA,52)}</span><div><b>Sign in to connect with friends</b><span>An account keeps your passport safe and lets friends find you.</span></div></div>
         <div class="fsb"><button class="pri" id="fSignIn">${L(LU.shield,16)}Sign in</button><button id="fSignUp">Create account</button></div></div>`:''}
       <div class="codecard" ${STANDALONE&&!ACCT.signedIn?'hidden':''}><span class="face">${avatarSVG(AVA,52)}</span><div><small>YOUR FRIEND CODE</small><b>${SOC.uid?myCode():STANDALONE?'Coming soon':'Sign in to get one'}</b></div>${SOC.uid?`<button id="fInvite">${L(LU.copy,14)}Invite</button>`:''}</div>
-      ${SOC.uid?`<form class="addfriend" id="fAdd"><input id="fCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Enter a friend’s code" aria-label="Friend code"><button type="submit">${L(LU.plus,16)}Add</button></form>
-      <p class="fnote">Anyone with your code can add you and send you postcards. Friends see your first name, home city, avatar and stamped cities.</p>`:`<p class="fnote" style="margin-top:-8px">${STANDALONE?(ACCT.signedIn?'You’re signed in. Friend codes and postcards between friends arrive in a coming update.':'Friend codes and postcards between friends arrive in a coming update.'):'Friend codes work when you’re signed in and Postmark can save to your account.'}</p>`}
+      ${SOC.uid&&!termsOk?`<div class="rules"><div class="rh"><span class="ri">${L(LU.shield,22)}</span><div><small>BEFORE YOU ADD FRIENDS</small><b>Postmark friend rules</b></div></div>
+        <ul><li>Be kind. No bullying, hate or threats.</li><li>Only share photos you took, and nothing rude, violent or unsafe.</li><li>Only add people you know in real life.</li><li>Use your real first name or a nickname, never anyone else’s.</li></ul>
+        <p>You can report or block anyone from their passport page. We may remove accounts that break these rules. <a href="${TERMS_URL}" target="_blank" rel="noopener">Read the full terms</a></p>
+        <button class="btn navy" id="fAgree" style="width:100%">${L(LU.check,18,3)}I agree</button></div>`:SOC.uid?`<form class="addfriend" id="fAdd"><input id="fCode" maxlength="9" autocomplete="off" autocapitalize="characters" placeholder="Enter a friend’s code" aria-label="Friend code"><button type="submit">${L(LU.plus,16)}Add</button></form>
+      <p class="fnote">Anyone with your code can add you and send you postcards. Friends see your name, home city, avatar, stamped cities and stamp photos.</p>`:`<p class="fnote" style="margin-top:-8px">${STANDALONE?(ACCT.signedIn?'You’re signed in. Friend codes and postcards between friends arrive in a coming update.':'Friend codes and postcards between friends arrive in a coming update.'):'Friend codes work when you’re signed in and Postmark can save to your account.'}</p>`}
       <div class="tsec" style="margin-bottom:6px"><h3>Mailbox <span>${unread?unread+' new':inbox.length?'All caught up':'Empty'}</span></h3></div>
       ${unread?`<div class="mailshelf" aria-label="Envelopes">${inbox.map((m,i)=>m.read?'':(()=>{const fr=friendById(m.from); return `<button class="${m.read?'':'unread'}" data-inbox="${i}" aria-label="${m.read?'':'New '}postcard from ${esc(fr.name)}">${m.read?'':'<span class="nb">NEW</span>'}${miniEnv(envTheme(CITIES[m.id].c), !m.read)}<span class="who"><span class="face">${ffaceSVG(fr,20)}</span>${esc(fr.name)}</span></button>`;})()).join('')}</div>`:inbox.length?`<p class="caught">${L(LU.check,14,3)}No new post. Opened postcards are kept in your tin.</p>`:''}
       ${tinHTML()}
@@ -8020,7 +8112,10 @@ $('#friends').addEventListener('click', async e=>{
   if(q('#fSignIn')) return openAuth('in');
   const nok=q('[data-fnok]'); if(nok){ friendNotes=friendNotes.filter(n=>n.uid!==nok.dataset.fnok); return renderFriends(); }
   if(q('#fSignUp')) return openAuth('up');
-  const rm=q('[data-frm]'); if(rm){ const id=rm.dataset.frm, nm=friendById(id).name; friendIds=friendIds.filter(x=>x!==id); renderFriends(); return toast(`${nm} removed from your friends`); }
+  if(q('#fAgree')){ termsOk=today(); saveState(); renderFriends(); publishCard(); return toast('Thanks! You can add friends now.'); }
+  const fb=q('[data-fblock]'); if(fb){ if(!fb.classList.contains('sure')){ fb.classList.add('sure'); fb.innerHTML=L(LU.x,15)+'Tap again to block'; setTimeout(()=>{ if(fb.isConnected){ fb.classList.remove('sure'); fb.innerHTML=L(LU.x,15)+'Block'; } },4000); return; } return blockUser(fb.dataset.fblock); }
+  const fr2=q('[data-freport]'); if(fr2) return openReport({uid:fr2.dataset.freport, kind:'person'});
+  const rm=q('[data-frm]'); if(rm){ const id=rm.dataset.frm, nm=friendById(id).name; friendIds=friendIds.filter(x=>x!==id); renderFriends(); friendsSync(); return toast(`${nm} removed from your friends`); }
   const fr=q('[data-friend]'); if(fr){ friendView=fr.dataset.friend; renderFriends(); $('#fscroll').scrollTop=0; return; }
   const fs=q('[data-fsend]'); if(fs){ if(sentToday(fs.dataset.fsend)) return oneADay(fs.dataset.fsend); const id=pickPostcardCity(); return openPostcard(id, null, false, fs.dataset.fsend); }
   if(q('#fSend')){ if(sentToday(friendView)) return oneADay(friendView); return openPostcard(pickPostcardCity(), null, false, friendView); }
@@ -8046,11 +8141,12 @@ const ACCT={name:'', signedIn:false};
 let DEVID=''; try{ DEVID=localStorage.getItem('pm-dev')||''; if(!DEVID){ DEVID='d'+Math.random().toString(36).slice(2,10); localStorage.setItem('pm-dev',DEVID); } }catch(e){ DEVID='d'+Math.random().toString(36).slice(2,10); }
 var photos=[], phCover={}, PHU={}, PHFULL={};
 function snapshotState(){
-  return {v:1, photos, phCover, visited, unlocked, sent, verified, eventStamps, trips, activeTrip, AVA, outfit, cover, inbox, mailDays, tinStyle, balloon:factsRead.slice(-300), ani:animalsSeen, bq:BQ, bqt:bqTotal, bqs:bqStreak, bottles:notesRead.slice(-100), earned:[...earnedWeekly], mailEver, friends:friendIds, mailSeen:mailSeen2.slice(-200), fnotes:friendNotes.slice(0,20)};
+  return {v:1, photos, phCover, visited, unlocked, sent, verified, eventStamps, trips, activeTrip, AVA, outfit, cover, inbox, mailDays, tinStyle, balloon:factsRead.slice(-300), ani:animalsSeen, bq:BQ, bqt:bqTotal, bqs:bqStreak, bottles:notesRead.slice(-100), earned:[...earnedWeekly], mailEver, friends:friendIds, mailSeen:mailSeen2.slice(-200), fnotes:friendNotes.slice(0,20), blocked:blocked.slice(0,500), termsOk};
 }
 function applyState(d){
   if(!d || d.v!==1) return;
   if(Array.isArray(d.photos)) photos=d.photos.filter(p=>p&&typeof p.id==='string'&&CITIES[p.city]); if(d.phCover&&typeof d.phCover==='object') phCover=d.phCover;
+  if(Array.isArray(d.blocked)) blocked=d.blocked.filter(x=>typeof x==='string'); if(typeof d.termsOk==='string') termsOk=d.termsOk;
   if(d.visited) visited=d.visited; if(d.unlocked) unlocked=d.unlocked; if(d.sent) sent=d.sent; if(d.verified) verified=d.verified; if(d.eventStamps) eventStamps=d.eventStamps;
   if(Array.isArray(d.trips)) trips=d.trips; if('activeTrip' in d) activeTrip=d.activeTrip; if(d.AVA){ AVA={...AVA, ...d.AVA, bio:{...AVA.bio, ...(d.AVA.bio||{})}}; cleanBio(AVA); }
   if(d.outfit) outfit=d.outfit; if(d.cover) cover=d.cover; if(Array.isArray(d.inbox)) inbox=d.inbox; if(Array.isArray(d.mailDays)) mailDays=d.mailDays; if(Array.isArray(d.balloon)) factsRead=d.balloon.filter(k=>CITIES[k]); if(Array.isArray(d.ani)) animalsSeen=d.ani.filter(k=>typeof k==='string'); if(d.bq && typeof d.bq.d==='string' && Array.isArray(d.bq.picks)) BQ={d:d.bq.d, picks:d.bq.picks.filter(n=>Number.isInteger(n)).slice(0,7)}; if(Number.isFinite(d.bqt)) bqTotal=d.bqt; if(d.bqs && typeof d.bqs.last==='string') bqStreak={last:d.bqs.last, n:+d.bqs.n||0, best:+d.bqs.best||0}; if(Array.isArray(d.bottles)) notesRead=d.bottles.filter(k=>typeof k==='string'); if(typeof d.tinStyle==='string' && TIN_STYLES.some(x=>x.id===d.tinStyle)) tinStyle=d.tinStyle;
@@ -8243,13 +8339,13 @@ async function initSync(){
 function myCard(){ const {bio, no, ...av}=AVA; const card={code:myCode(), given:String((AVA.bio&&AVA.bio.given)||'').slice(0,32), home:String((AVA.bio&&AVA.bio.home)||'').slice(0,40), av, cities:{...visited}};
   if(AUTH.configured){ const cv={}; for(const c in phCover){ const p=photos.find(x=>x.id===phCover[c]); if(p&&p.cloud&&!p.priv&&visited[c]) cv[c]=p.id; } card.covers=cv; } return card; }
 async function publishCard(){
-  if(!SOC.db || !SOC.uid) return; const card=myCard(), str=JSON.stringify(card); if(str===SOC.lastCard) return;
+  if(!SOC.db || !SOC.uid || !termsOk) return; const card=myCard(), str=JSON.stringify(card); if(str===SOC.lastCard) return;
   try{ await SOC.db.doc('people/'+SOC.uid).set({...card, at:new Date().toISOString()}); SOC.lastCard=str; }catch(e){}
 }
 async function loadFriends(force){
   if(!SOC.db || !friendIds.length) return; if(!force && Date.now()-SOC.loadedAt<30000) return; SOC.loadedAt=Date.now();
   await Promise.all(friendIds.map(async id=>{ try{ const sn=await SOC.db.doc('people/'+id).get(); if(sn.exists) PEOPLE[id]=sn.data(); }catch(e){} }));
-  if(!$('#friends').hidden) renderFriends(); frCovers();
+  if(!$('#friends').hidden) renderFriends(); frCovers(); friendsSync();
 }
 async function addFriendByCode(raw){
   let code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.startsWith('PM')) code=code.slice(2); code='PM-'+code;
@@ -8258,8 +8354,8 @@ async function addFriendByCode(raw){
   if(code===myCode()) return toast('That’s your own code');
   try{ const qs=await SOC.db.collection('people').where('code','==',code).limit(1).get();
     if(qs.empty) return toast('No traveller found with that code');
-    const d=qs.docs[0]; if(friendIds.includes(d.id)){ if(TOG.sb) TOG.sb.from('friend_links').insert({from_user:TOG.uid, to_user:d.id}).then(()=>{}, ()=>{}); return toast('You’re already friends. They’ll see you in their friends too.'); }
-    PEOPLE[d.id]=d.data(); friendIds.unshift(d.id); renderFriends(); chime(); toast(`${realFriend(d.id).name} added. You’re now friends.`);
+    const d=qs.docs[0]; if(blocked.includes(d.id)) return toast('You’ve blocked this traveller. Unblock them in Passport → Me first.'); if(friendIds.includes(d.id)){ if(TOG.sb) TOG.sb.from('friend_links').insert({from_user:TOG.uid, to_user:d.id}).then(()=>{}, ()=>{}); return toast('You’re already friends. They’ll see you in their friends too.'); }
+    PEOPLE[d.id]=d.data(); friendIds.unshift(d.id); renderFriends(); chime(); friendsSync(); toast(`${realFriend(d.id).name} added. You’re now friends.`);
     if(TOG.sb){ TOG.sb.from('friend_links').insert({from_user:TOG.uid, to_user:d.id}).then(()=>{}, ()=>{}); }
   }catch(e){ toast('Couldn’t look that code up just now'); }
 }
@@ -8268,7 +8364,7 @@ function startPostbox(){
   SOC.unsub=SOC.db.collection('postbox').where('to','==',SOC.uid).onSnapshot(qs=>{
     let fresh=0, who=null;
     qs.docs.forEach(d=>{ const m=d.data()||{}; if(mailSeen2.includes(d.id)) return;
-      mailSeen2.push(d.id);
+      mailSeen2.push(d.id); if(blocked.includes(m.from)) return;
       const mdate=/^\d{4}-\d\d-\d\d$/.test(m.date)?m.date:today();
       if(typeof m.from==='string' && CITIES[m.city] && !inbox.some(x=>x.from===m.from && x.date===mdate)){
         inbox.unshift({from:m.from, id:m.city, msg:pcSafe(m.city, String(m.msg||'')), date:mdate, read:false, pid:d.id, ...(typeof m.ph==='string'&&/^[0-9a-f-]{36}\/pc\/[0-9a-f-]{36}\/[a-z0-9]+\.jpg$/.test(m.ph)?{ph:m.ph}:{})});
@@ -8287,6 +8383,7 @@ function takeRemote(remote){
   renderAll(); if(!$('#passport').hidden) renderPassport(); renderFriends(); if(!$('#trips').hidden) renderTrips(); renderSync(); setTimeout(phLoadThumbs,300);
 }
 let resetArm=false, acctDelArm=false;
+const TERMS_URL = (location.protocol==='https:'&&/vercel\.app$|postmark/i.test(location.hostname)) ? '/terms.html' : 'https://postmark-lyart.vercel.app/terms.html';
 const PRIVACY_URL = (location.protocol==='https:'&&/vercel\.app$|postmark/i.test(location.hostname)) ? '/privacy.html' : 'https://postmark-lyart.vercel.app/privacy.html';
 /* Delete the account: photos in storage first (the database can't remove files), then everything else in one database call, then this device */
 async function deleteAccount(){ toast('Deleting your account…');
@@ -8310,7 +8407,7 @@ function accountHTML(){
     ${locRowHTML()}
     <div class="btns">${STANDALONE&&!on?(isGuest()?`<button id="authNew" style="background:var(--stamp-red);color:#fff">${L(LU.shield,14)}Create account</button><button id="authOpen">Sign in</button>`:`<button id="authOpen" style="background:var(--stamp-red);color:#fff">${L(LU.shield,14)}Sign in</button><button id="authNew">Create account</button>`):''}${on?`<button id="syncNow">${L(LU.cloud,14)}Sync now</button>`:''}${STANDALONE&&on?`<button id="signOut">Sign out</button>`:''}<button id="obOpen">${L(LU.star,14)}Getting started</button><button id="resetMe" class="danger ${resetArm?'sure':''}">${resetArm?'Tap again to erase everything':'Reset my passport'}</button>${on||SOC.uid?`<button id="delAcct" class="danger ${acctDelArm?'sure':''}">${acctDelArm?'Tap again to delete your account forever':'Delete my account'}</button>`:''}</div>
     ${acctDelArm?`<p class="delnote">${L(LU.trash,14)}<span>This deletes your account, passport, photos, postcards, friends and shared trips from Postmark’s servers and this device. It can’t be undone.</span></p>`:''}
-    <a class="privlink" href="${PRIVACY_URL}" target="_blank" rel="noopener">${L(LU.shield,13)}Privacy policy</a></section>`;
+    <a class="privlink" href="${PRIVACY_URL}" target="_blank" rel="noopener">${L(LU.shield,13)}Privacy policy</a><a class="privlink" href="${TERMS_URL}" target="_blank" rel="noopener" style="margin-left:14px">${L(LU.check,13)}Terms of use</a></section>`;
 }
 function syncPillHTML(){
   const st=SYNC.status, ago=SYNC.at?Math.round((Date.now()-SYNC.at)/60000):null;
@@ -8431,7 +8528,7 @@ function renderPassport(){ saveState();
   ${sent.length?`<div class="psec" style="padding-bottom:0"><div class="psh"><h2>Postcards sent</h2><span>${sent.length}</span></div></div>${sentTinHTML()}`:''}
   </div>
   <div class="pgrp" data-g="me">${bioHTML()}
-  ${accountHTML()}
+  ${accountHTML()}${blockedHTML()}
   <button class="verfoot" id="verTap">POSTMARK · v0.9 beta${DEMO?' · demo mode':''}</button>
   ${DEMO?`<div class="demo" style="margin-top:8px"><small>App icon</small><div class="iconrow">${[[60,'Home screen'],[40,'Settings'],[29,'Spotlight']].map(([z,l],i)=>`<figure>${ICON(z,'d'+i)}<figcaption>${l}</figcaption></figure>`).join('')}</div><small>Demo controls</small><button id="mapBtn">Map style: ${MAPSTYLE==='real'?(REAL?'Real':'Real (loading…)')+' · tap for Hand-drawn':'Hand-drawn · tap for Real'}</button><button id="palBtn">Colours: ${document.documentElement.classList.contains('bright')?'Bright (tap for Classic)':'Classic (tap for Bright)'}</button><button id="unlockAll">Unlock all rewards</button><button id="showSplash">Show the opening screen</button><button id="resetA">Reset to the demo passport</button><button id="resetB">Start with an empty passport</button><button id="demoOff">Turn off demo mode</button></div>`:''}</div></div>`;
 }
@@ -8457,6 +8554,7 @@ $('#passport').addEventListener('click', e=>{
   if(e.target.closest('#authOpen')) return openAuth('in');
   if(e.target.closest('#authNew')) return openAuth('up');
   if(e.target.closest('#signOut')) return signOut();
+  const ub=e.target.closest('[data-unblock]'); if(ub){ const u=ub.dataset.unblock; blocked=blocked.filter(x=>x!==u); saveState(); renderPassport(); if(TOG.sb&&TOG.uid) TOG.sb.from('blocks').delete().eq('blocker',TOG.uid).eq('blocked',u).then(()=>{},()=>{}); return toast('Unblocked. You can add them again with their code.'); }
   if(e.target.closest('#delAcct')){ if(!acctDelArm){ acctDelArm=true; renderPassport(); setTimeout(()=>{ if(acctDelArm){ acctDelArm=false; if(!$('#passport').hidden) renderPassport(); } }, 6000); return; } acctDelArm=false; return deleteAccount(); }
   if(e.target.closest('#syncNow')){ SYNC.dirty=true; lastStateStr=''; saveState(); pushState(); return toast('Syncing…'); }
   if(e.target.closest('#obOpen')) return openOnboard(true);

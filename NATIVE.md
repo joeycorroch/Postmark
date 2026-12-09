@@ -6,6 +6,8 @@ The app is wrapped with [Capacitor](https://capacitorjs.com), which runs the sam
 - **Location:** “Stamp here” uses the phone’s own location service (Capacitor Geolocation) instead of the browser’s.
 - **Haptics:** a firm tap when Pip’s stamp lands.
 - **Account deletion:** Passport → Account → “Delete my account” (Apple requires this). Run `supabase/account.sql` once in the Supabase SQL Editor first.
+- **Android back button:** closes the open card, sheet or photo first, then steps back through the map, and only then leaves the app (Capacitor App plugin).
+- **Community safety:** friend rules to accept before adding friends, Report and Block on every friend and their photos, and a blocked list in Passport → Me. Run `supabase/moderation.sql` once (after `together.sql` and `photos.sql`). Reports appear in Supabase → Table Editor → `reports`.
 - **Privacy policy:** `privacy.html`, linked from the Account section. Replace the placeholder contact email before submitting.
 
 ## One-time setup (on a Mac for iPhone; any computer for Android)
@@ -43,5 +45,6 @@ In Xcode: choose your team under Signing & Capabilities, pick “Any iOS Device�
 - Screenshots: 1290×2796 (iPhone 6.9"/6.7") and 1284×2778 (6.5"); Google Play 1080×1920
 - App preview video: 15–30 seconds, 886×1920 portrait
 - Privacy policy URL: `https://postmark-lyart.vercel.app/privacy.html`
+- Terms of use: `https://postmark-lyart.vercel.app/terms.html`
 - Privacy labels: Email (account), Precise location (app functionality, not linked to tracking), Photos (app functionality), User content (postcards)
 - Age rating questionnaire, description, keywords and support URL
