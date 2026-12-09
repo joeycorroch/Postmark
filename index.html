@@ -463,6 +463,11 @@ html.calm *,html.calm *::before,html.calm *::after{animation-iteration-count:1!i
 #locx p{margin:0 0 12px;text-align:center;font-size:13px;color:#5D6D75}
 #offl{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:70;display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:16px;background:#1E2B33;color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 20px rgba(0,0,0,.2);transform:translateY(-140%);opacity:0;transition:transform .35s,opacity .35s;pointer-events:none}
 #offl.on{transform:none;opacity:1}#offl svg{flex-shrink:0;margin-top:1px;color:#FFC531}#offl b{color:#FFC531}
+.phmeter{margin-top:12px;padding:12px 14px;border-radius:18px;background:#fff;box-shadow:0 4px 14px rgba(30,43,51,.06)}
+.phmeter .pmt{display:flex;align-items:center;justify-content:space-between;gap:8px}.phmeter .pmt b{display:flex;align-items:center;gap:6px;font:700 14px var(--font-display);color:var(--ink-navy)}.phmeter .pmt b svg{color:#14B8D9}.phmeter .pmt span{font-size:12px;font-weight:700;color:#00A35A}
+.phmeter .pbar{height:8px;margin:8px 0 2px;border-radius:99px;background:#E6F2EA;overflow:hidden}.phmeter .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#14B8D9,#00C56E)}
+.pmopt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 6px;padding:4px;border-radius:14px;background:#F0F6F2}.pmopt button{height:34px;border:0;border-radius:11px;background:transparent;font:700 12.5px var(--font-display);color:#5D6D75}.pmopt button.on{background:#fff;color:var(--ink-navy);box-shadow:0 2px 6px rgba(30,43,51,.1)}
+.phmeter small{display:block;font-size:12px;line-height:1.4;color:#5D6D75}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -5561,7 +5566,7 @@ async function phReview(files, def){
   phRevRender(); requestAnimationFrame(()=>el.classList.add('on'));
   for(const r of PHREV.rows){ if(!PHREV) return;
     try{ const info=exifInfo(await r.f.slice(0,262144).arrayBuffer()); if(!info.date&&r.f.lastModified){ const d=new Date(r.f.lastModified), iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; if(iso!==today()) info.date=iso, info.dsrc='file'; }
-      const [thumb, full]=await Promise.all([phResize(r.f,420,.8), phResize(r.f,1600,.84)]);
+      const [thumb, full]=await Promise.all([phResize(r.f,420,.8), phResize(r.f,1280,.8)]);
       Object.assign(r, {info, thumb, full, url:URL.createObjectURL(thumb), st:'ok'}, phMatch(info, def)); }
     catch(e){ r.st='bad'; }
     phRevRender(); }
@@ -5664,9 +5669,9 @@ document.addEventListener('click', e=>{ const t=e.target.closest('#phbox [data-f
 /* account backup: photos go to a private storage folder named after your account */
 const phCloud = () => AUTH.client && AUTH.user ? AUTH.client.storage.from('photos') : null;
 async function phSyncUp(){ const b=phCloud(); if(!b||phSyncing) return; phSyncing=true; let n=0;
-  try{ for(const p of photos.filter(p=>!p.cloud)){ const r=await PHDB.get(p.id).catch(()=>null); if(!r) continue; const base=`${AUTH.user.id}/${p.id}`;
+  try{ for(const p of photos.filter(p=>!p.cloud&&toBackup(p))){ const r=await PHDB.get(p.id).catch(()=>null); if(!r) continue; const base=`${AUTH.user.id}/${p.id}`;
       let {error}=await b.upload(base+'.jpg', r.full, {contentType:'image/jpeg', upsert:true}); if(error) throw error;
-      ({error}=await b.upload(base+'_t.jpg', r.thumb, {contentType:'image/jpeg', upsert:true})); if(error) throw error; p.cloud=1; n++; } }
+      ({error}=await b.upload(base+'_t.jpg', r.thumb, {contentType:'image/jpeg', upsert:true})); if(error) throw error; p.cloud=1; p.kb=Math.round(((r.full&&r.full.size)||0)/1024+((r.thumb&&r.thumb.size)||0)/1024); n++; } }
   catch(e){ console.warn('[photos] backup paused:', e&&e.message); }
   phSyncing=false; if(n) saveState(); }
 async function phLoadThumbs(){ let got=0; for(const p of photos){ if(PHU[p.id]) continue;
@@ -5679,12 +5684,22 @@ function cityPhotosHTML(id){ const ps=phSorted(id);
   return `<div class="phsec"><div class="phh"><b>${L(LU.camera,18)}Your photos</b>${ps.length?`<span>${ps.length}</span>`:''}</div>
     <div class="phstrip">${ps.map(p=>`<button class="phth ${PHU[p.id]?'':'off'}" data-ph="${p.id}" aria-label="Photo from ${esc(CITIES[id].name)}${p.date?', '+dLong(p.date):''}" ${PHU[p.id]?`style="background-image:url(${PHU[p.id]})"`:''}>${PHU[p.id]?'':L(LU.cloudoff,18)}${phCover[id]===p.id?`<i title="Stamp photo">${L(LU.stamp,11,2.6)}</i>`:''}</button>`).join('')}<button class="phadd" data-phadd="${id}">${L(LU.plus,20,2.4)}<small>Add</small></button></div>
     ${ps.length?'':`<p class="phnote">Add your photos from ${esc(CITIES[id].name)}. Photos with a saved location go to the right city automatically.</p>`}</div>`; }
+/* only stamp photos go to the account by default (they're the ones friends see); "All photos" backs up everything */
+let phBackAll=false; try{ phBackAll=localStorage.getItem('pm-phback')==='all'; }catch(e){}
+const toBackup = p => phBackAll || Object.values(phCover).includes(p.id);
+function phMeterHTML(){ if(!photos.length) return ''; const want=photos.filter(toBackup), up=photos.filter(p=>p.cloud), mb=up.reduce((n,p)=>n+(p.kb||330),0)/1024;
+  const signed=AUTH.configured&&AUTH.user, pct=want.length?Math.round(want.filter(p=>p.cloud).length/want.length*100):100;
+  return `<div class="phmeter"><div class="pmt"><b>${L(signed?LU.cloudok:LU.shield,15)}${signed?`${up.length} backed up · ${mb<1?Math.max(.1,mb).toFixed(1):mb.toFixed(1)} MB`:`${photos.length} saved on this phone`}</b><span>${signed?(pct<100?'Backing up…':'All set'):AUTH.configured?'Sign in to back up':''}</span></div>
+    ${signed?`<div class="pbar"><i style="width:${pct}%"></i></div>`:''}
+    <div class="pmopt" role="radiogroup" aria-label="What to back up"><button role="radio" aria-checked="${!phBackAll}" class="${phBackAll?'':'on'}" data-phback="stamp">Stamp photos only</button><button role="radio" aria-checked="${phBackAll}" class="${phBackAll?'on':''}" data-phback="all">All photos</button></div>
+    <small>${phBackAll?'Every photo goes to your account, so it’s on all your devices and friends on shared trips can see your trip photos.':'Only each city’s stamp photo goes to your account (that’s the one friends see). Your other photos stay on this phone.'}</small></div>`; }
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-phback]'); if(!b) return; phBackAll=b.dataset.phback==='all'; try{ localStorage.setItem('pm-phback', phBackAll?'all':'stamp'); }catch(err){} renderPassport(); phSyncUp(); });
 function phPassHTML(){ const ps=photos.slice().sort((a,b)=>(b.date||b.at||'')<(a.date||a.at||'')?-1:1), cs=new Set(ps.map(p=>p.city)).size;
-  const sync = AUTH.configured ? (AUTH.user ? (photos.some(p=>!p.cloud)?'Backing up to your account…':'Backed up to your account') : 'Saved on this device · sign in to back them up') : 'Saved on this device';
+  const sync = AUTH.configured ? (AUTH.user ? (photos.some(p=>!p.cloud&&toBackup(p))?'Backing up to your account…':'Backed up to your account') : 'Saved on this device · sign in to back them up') : 'Saved on this device';
   return `<div class="psec" id="pPh"><div class="psh"><h2>Your photos</h2><span>${ps.length?`${ps.length} photo${ps.length>1?'s':''} · ${cs} cit${cs===1?'y':'ies'}`:''}</span></div>
     ${ps.length?`<div class="phgrid">${ps.slice(0,pPhAll?400:8).map(p=>`<button class="phg" data-ph="${p.id}" ${PHU[p.id]?`style="background-image:url(${PHU[p.id]})"`:''}>${PHU[p.id]?'':L(LU.cloudoff,18)}<span>${esc(CITIES[p.city].short||CITIES[p.city].name)}</span></button>`).join('')}</div>${ps.length>8&&!pPhAll?`<button class="lmore" id="phMore">Show all ${ps.length} photos</button>`:''}`
       :`<p class="phnote">Add photos from your trips. Postmark reads where each one was taken and files it under the right city.</p>`}
-    <div class="phbar"><button class="btn navy" data-phadd="">${L(LU.camera,18)}Add photos</button><small>${L(AUTH.user?LU.cloudok:LU.shield,13)}${sync}</small></div></div>`; }
+    <div class="phbar"><button class="btn navy" data-phadd="">${L(LU.camera,18)}Add photos</button><small>${L(AUTH.user?LU.cloudok:LU.shield,13)}${sync}</small></div>${phMeterHTML()}</div>`; }
 let pPhAll=false;
 async function phOpen(pid){ const p=photos.find(x=>x.id===pid); if(!p) return; const list=phSorted(p.city), i=list.findIndex(x=>x.id===pid), C=CITIES[p.city];
   let el=$('#phbox'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="phbox" role="dialog" aria-label="Photo"></div>'); el=$('#phbox'); }
@@ -5721,7 +5736,7 @@ document.addEventListener('click', e=>{ const a=e.target.closest('[data-phadd]')
   if(e.target.closest('#phMore')){ pPhAll=true; return renderPassport(); }
   const bx=e.target.closest('#phbox'); if(bx){ if(e.target.closest('[data-phbx]')||e.target===bx) return phClose();
     const g=e.target.closest('[data-phgo]'); if(g) return phOpen(g.dataset.phgo);
-    const cv=e.target.closest('[data-phcov]'); if(cv){ const p=photos.find(x=>x.id===cv.dataset.phcov); phCover[p.city]=p.id; saveState(); refreshCard(); if(!$('#passport').hidden) renderPassport(); toast(`Stamp photo set for ${CITIES[p.city].name}`); return phOpen(p.id); }
+    const cv=e.target.closest('[data-phcov]'); if(cv){ const p=photos.find(x=>x.id===cv.dataset.phcov); phCover[p.city]=p.id; saveState(); phSyncUp(); refreshCard(); if(!$('#passport').hidden) renderPassport(); toast(`Stamp photo set for ${CITIES[p.city].name}`); return phOpen(p.id); }
     const dl=e.target.closest('[data-phdel]'); if(dl){ if(dl.classList.contains('sure')) return phDelete(dl.dataset.phdel); dl.classList.add('sure'); dl.innerHTML=L(LU.trash,18)+'Delete?'; return; }
     const mv=e.target.closest('[data-phcity]'); if(mv){ const p=photos.find(x=>x.id===mv.dataset.phcity); mv.outerHTML=`<select class="phmv" data-phmv="${p.id}" aria-label="Move to city">${phCityOptions(p.city,[p.city])}</select>`; return; }
     return; }
