@@ -449,6 +449,20 @@ html:not(.fresh) .pcov2{background:var(--ink-navy)}
 .blkd{margin:0 20px;padding:14px 16px;border-radius:20px;background:#fff;box-shadow:0 4px 14px rgba(30,43,51,.06)}.blkd b{font:700 15px var(--font-display)}.blkd p{margin:2px 0 8px;font-size:12.5px;color:#5D6D75}
 .blkd .br{display:flex;align-items:center;gap:10px;padding:6px 0}.blkd .br span:nth-child(2){flex:1;font-weight:600}.blkd .br .face{width:32px;height:32px;border-radius:50%;overflow:hidden}
 .blkd .br button{height:32px;padding:0 12px;border:0;border-radius:999px;background:#EEF4F0;font:700 12px var(--font-display);color:var(--ink-navy)}
+html.calm *,html.calm *::before,html.calm *::after{animation-iteration-count:1!important;scroll-behavior:auto!important}
+#locx{position:absolute;inset:0;z-index:85;display:flex;align-items:flex-end;background:rgba(14,24,30,0);transition:background .3s;pointer-events:none}
+#locx.on{background:rgba(14,24,30,.45);pointer-events:auto}
+#locx .lxc{position:relative;width:100%;margin:0 10px 10px;padding:56px 20px 18px;border-radius:28px;background:#fff;box-shadow:0 -10px 30px rgba(0,0,0,.15);transform:translateY(110%);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+#locx.on .lxc{transform:none}
+#locx .lxp{position:absolute;left:50%;top:-58px;transform:translateX(-50%)}
+#locx small{display:block;text-align:center;font:800 10.5px var(--font-body);letter-spacing:.12em;color:#00A35A}
+#locx b{display:block;margin:4px 0 10px;text-align:center;font:800 20px/1.2 var(--font-display);color:var(--ink-navy)}
+#locx ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+#locx li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#F2F8F4;font-size:14px;color:var(--ink-navy)}#locx li svg{flex-shrink:0;color:#00A35A}
+#locx em,#locx p em{font-style:normal;font-weight:700}
+#locx p{margin:0 0 12px;text-align:center;font-size:13px;color:#5D6D75}
+#offl{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 50px);z-index:70;display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:16px;background:#1E2B33;color:#fff;font-size:12.5px;line-height:1.4;box-shadow:0 8px 20px rgba(0,0,0,.2);transform:translateY(-140%);opacity:0;transition:transform .35s,opacity .35s;pointer-events:none}
+#offl.on{transform:none;opacity:1}#offl svg{flex-shrink:0;margin-top:1px;color:#FFC531}#offl b{color:#FFC531}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -2346,6 +2360,7 @@ html.fresh .wnight .wglow{r:6px;opacity:.35;animation:wglo 3s var(--d,0s) ease-i
 </div>
 
 <script>
+try{ if(localStorage.getItem('pm-calm')==='1') document.documentElement.classList.add('calm'); }catch(e){}
 /* ---------- inside the native app (Capacitor): use the phone's own location and haptics ---------- */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 (function(){ const G=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation; if(!G) return;
@@ -4517,7 +4532,7 @@ function paintGlobe(){ const el=$('#wGlobe'), p=$('#wpan'); if(!el||!p||level!==
   for(let lo=l0; lo<=l1; lo+=step){ const x=X(lo), yA=Math.max(-20,Y(82)), yB=Math.min(H+20,Y(-82)); if(yB<=yA) continue; let d=''; for(let y=yA; y<=yB+.1; y+=Math.max(8,(yB-yA)/24)){ d+=(d?'L':'M')+bendM(x,y).toFixed(1)+' '+y.toFixed(1); } mer+=d; }
   for(let la=-75; la<=75; la+=15){ const y=Y(la); if(y<-30||y>H+30) continue; let d=''; for(let x=-20; x<=410; x+=14.33){ d+=(d?'L':'M')+x.toFixed(1)+' '+bendP(x,y).toFixed(1); } if(la===0) eq=d; else par+=d; }
   const all=mer+par; el.querySelector('.grat').innerHTML=`<path d="${all}" class="gsh"/><path d="${all}" class="gln"/>${eq?`<path d="${eq}" class="gsh"/><path d="${eq}" class="geq"/>`:''}`; }
-(function globeLoop(){ try{ if(level==='world' && document.documentElement.classList.contains('fresh') && !document.hidden && $('#passport').hidden && $('#trips').hidden && $('#friends').hidden) paintGlobe(); }catch(e){} requestAnimationFrame(globeLoop); })();
+let GLT=0; (function globeLoop(t){ try{ if(document.documentElement.classList.contains('calm') && t-GLT<400){ requestAnimationFrame(globeLoop); return; } GLT=t||0; if(level==='world' && document.documentElement.classList.contains('fresh') && !document.hidden && $('#passport').hidden && $('#trips').hidden && $('#friends').hidden) paintGlobe(); }catch(e){} requestAnimationFrame(globeLoop); })();
 /* stars over the night-side ocean: fixed spots, shown only where the sun is down; the land hides any that fall on it */
 const STARS=(()=>{ let sd=20261120; const r=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; }; return [...Array(150)].map(()=>[r()*130-62, r()*360-180, r(), r()]); })();
 let STAR_CACHE={k:'',v:''};
@@ -5780,6 +5795,13 @@ function androidBack(){
   try{ window.Capacitor.Plugins.App.exitApp(); }catch(e){} }
 try{ if(NATIVE && window.Capacitor.Plugins.App) window.Capacitor.Plugins.App.addListener('backButton', ()=>androidBack()); }catch(e){}
 
+/* offline: a calm banner, and everything keeps saving on the phone until the connection is back */
+function netBanner(){ let el=$('#offl'); const off=navigator.onLine===false;
+  if(off){ if(!el){ $('#phone').insertAdjacentHTML('beforeend',`<div id="offl" role="status">${L(LU.cloudoff,16)}<span><b>You’re offline.</b> Stamps and photos save on this phone and sync when you’re back.</span></div>`); el=$('#offl'); } requestAnimationFrame(()=>el.classList.add('on')); }
+  else if(el){ el.classList.remove('on'); setTimeout(()=>{ if(navigator.onLine!==false) el.remove(); },300); } }
+/* (the existing “Offline mode” pill already shows while offline) */
+window.addEventListener('online', ()=>{ toast('Back online · syncing your passport'); try{ saveState(); phSyncUp(); }catch(e){} });
+
 function openLive(){ const lv=EVENTS.filter(evLive), soon=EVENTS.filter(e=>!evLive(e)).sort((a,b)=>evNextStart(a)<evNextStart(b)?-1:1).slice(0,3);
   let el=$('#livez'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="livez" class="bqz gmz" role="dialog" aria-label="Festivals on now"></div>'); el=$('#livez'); }
   const row=(e,on)=>`<div class="lvrow ${on?'on':''}"><span class="lvi">${evIcon(e)}</span><div><b>${esc(e.name)}</b><small>${on?'On now':esc(e.when)}</small><span class="lvc">${e.cities.map(c=>`<button data-lvgo="${c}">${miniFlag(CITIES[c].c)}${esc(CITIES[c].name)}${eventStamps[c]&&eventStamps[c].ev===e.id?' ✓':''}</button>`).join('')}</span></div></div>`;
@@ -6214,7 +6236,19 @@ async function locRefreshState(){
   return LOC.state;
 }
 /* Ask for a position: precise first, then a quicker, rougher fix if the precise one times out or isn't available. */
-function locGet(){
+/* the first time, Pip explains why before the phone shows its permission question */
+function locExplain(){ return new Promise(async res=>{
+  let seen=false; try{ seen=localStorage.getItem('pm-locx')==='1'; }catch(e){} if(seen||LOC.state==='granted') return res();
+  try{ if(navigator.permissions){ const st=await navigator.permissions.query({name:'geolocation'}); if(st.state==='granted') return res(); } }catch(e){}
+  let el=$('#locx'); if(!el){ $('#phone').insertAdjacentHTML('beforeend','<div id="locx" role="dialog" aria-label="Why Postmark uses your location"></div>'); el=$('#locx'); }
+  el.innerHTML=`<div class="lxc"><span class="lxp">${POSTIE(96,'Pip','wave')}</span><small>BEFORE YOU STAMP</small><b>I’ll check where you are, just once</b>
+    <ul><li>${L(LU.pin,16)}Only when you tap <em>Stamp here</em></li><li>${L(LU.check,16,3)}Just to prove you’re really in the city</li><li>${L(LU.shield,16)}Never tracked in the background, never shared</li></ul>
+    <p>Your phone will ask next. Tap <em>Allow</em> to stamp.</p><button class="btn navy big" id="lxGo" style="width:100%">${L(LU.pin,18)}Okay, find me</button></div>`;
+  $('#phone').classList.add('pipsolo'); requestAnimationFrame(()=>el.classList.add('on'));
+  $('#lxGo').onclick=()=>{ try{ localStorage.setItem('pm-locx','1'); }catch(e){} el.classList.remove('on'); $('#phone').classList.remove('pipsolo'); setTimeout(()=>el.remove(),300); res(); };
+}); }
+function locGet(){ return locExplain().then(locGet0); }
+function locGet0(){
   return new Promise((res,rej)=>{
     if(!navigator.geolocation) return rej({code:0});
     let settled=false; const ok=p=>{ if(settled) return; settled=true; LOC.state='granted'; LOC.acc=p.coords.accuracy||0; LOC.at=Date.now(); LOC.pos=[p.coords.latitude,p.coords.longitude]; res(p); };
@@ -6630,7 +6664,7 @@ const PIP_HAND = `<svg class="piphand" viewBox="0 0 320 300" width="320" height=
 <g class="inkmark" style="opacity:${Math.min(.75,.2+stampUses*.04).toFixed(2)}" fill="#D9473A"><path d="M66 206 C78 201 96 204 112 202 C130 200 150 206 176 203 L178 212 C150 216 120 213 96 215 C82 216 70 214 64 212 Z"/><circle cx="84" cy="198" r="3.2"/><circle cx="141" cy="197" r="2.4"/><path d="M160 196 C166 193 172 196 170 200 C166 202 160 201 160 196 Z"/><circle cx="104" cy="219" r="2"/></g></svg>`;
 const HAND_SVG = `<svg viewBox="-20 -60 320 300" width="320" height="300" aria-hidden="true"><g transform="translate(142 82) rotate(-40)"><rect class="sl-a" x="6" y="-30" width="210" height="60" rx="30" fill="#2C3A5C"/><rect class="sl-b" x="26" y="-30" width="184" height="18" rx="9" fill="#3E5080"/><rect class="sl-b" x="0" y="-35" width="36" height="70" rx="18" fill="#3E5080"/><rect class="sl-c" x="28" y="-33" width="7" height="66" rx="3" fill="#D9544A"/><circle class="sl-d" cx="16" cy="-19" r="7.5" fill="#E8B53A"/><circle cx="14" cy="-21" r="2.6" fill="#FFF0C2"/></g><circle cx="110" cy="40" r="21" fill="#B23F36"/><circle cx="107" cy="37" r="17" fill="#D9544A"/><ellipse cx="100" cy="30" rx="5.5" ry="3.5" fill="#F4A39B" transform="rotate(-25 100 30)"/><g transform="translate(110 27) scale(2.15) translate(-110 -24)"><g class="hat hat-cond"><rect x="90" y="6" width="40" height="17" rx="5" fill="#1B1F4B"/><rect x="92" y="7" width="36" height="5" rx="2.5" fill="#3B4280"/><rect x="104" y="10" width="12" height="8" rx="2" fill="#FFC21F"/><rect x="82" y="20" width="36" height="7" rx="3.5" fill="#0F1230"/></g><g class="hat hat-chef"><circle cx="98" cy="5" r="10" fill="#FFFFFF" stroke="#1B1F4B" stroke-width="2.5"/><circle cx="122" cy="5" r="10" fill="#FFFFFF" stroke="#1B1F4B" stroke-width="2.5"/><circle cx="110" cy="-3" r="12" fill="#FFFFFF" stroke="#1B1F4B" stroke-width="2.5"/><rect x="94" y="6" width="32" height="18" rx="3" fill="#FFFFFF" stroke="#1B1F4B" stroke-width="2.5"/><path d="M95 7 h30 v6 h-30z" fill="#FFFFFF"/><path d="M102 12 v9 M110 12 v9 M118 12 v9" stroke="#E2DED3" stroke-width="2"/></g><g class="hat hat-expl"><path d="M76 26 Q110 12 144 26 Q110 34 76 26Z" fill="#A9814A"/><path d="M93 23 Q95 2 110 2 Q125 2 127 23Z" fill="#D2AE70"/><path d="M93 17 Q110 13 127 17 L127 22 Q110 18 93 22Z" fill="#7A4A2A"/><ellipse cx="102" cy="9" rx="4" ry="2.4" fill="#E9CC95"/></g></g><rect x="100" y="56" width="20" height="50" rx="6" fill="#AE7539"/><rect x="100" y="56" width="15" height="50" rx="6" fill="#D39A5B"/><rect x="62" y="102" width="96" height="40" rx="15" fill="#AE7539"/><rect x="62" y="102" width="96" height="33" rx="15" fill="#D39A5B"/><rect x="74" y="108" width="38" height="6" rx="3" fill="#E9BC84"/><g class="eyes"><circle cx="96" cy="123" r="3.6" fill="#1F2A44"/><circle cx="124" cy="123" r="3.6" fill="#1F2A44"/><circle cx="97.2" cy="121.8" r="1.1" fill="#fff"/><circle cx="125.2" cy="121.8" r="1.1" fill="#fff"/></g><g class="squint" fill="none" stroke="#1F2A44" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M91 125 l5 -4 l5 4"/><path d="M119 125 l5 -4 l5 4"/></g><path class="smile" d="M104 128 q6 5 12 0" fill="none" stroke="#1F2A44" stroke-width="2.6" stroke-linecap="round"/><g class="grin"><path d="M101 126.5 q9 11 18 0 z" fill="#1F2A44" stroke="#1F2A44" stroke-width="2" stroke-linejoin="round"/><path d="M106 131.5 q4 -3 8 0 q-4 3 -8 0z" fill="#E9776A"/></g><g class="acc acc-sun"><rect x="85" y="115" width="22" height="14" rx="6" fill="#1B1F4B"/><rect x="113" y="115" width="22" height="14" rx="6" fill="#1B1F4B"/><path d="M106 119 h8" stroke="#1B1F4B" stroke-width="3"/><path d="M85 119 l-6 -3 M135 119 l6 -3" stroke="#1B1F4B" stroke-width="2.5" stroke-linecap="round"/><rect x="89" y="117.5" width="8" height="3" rx="1.5" fill="#6FD3F0"/><rect x="117" y="117.5" width="8" height="3" rx="1.5" fill="#6FD3F0"/></g><g class="acc acc-zen" fill="none" stroke="#1B1F4B" stroke-width="2.8" stroke-linecap="round"><path d="M91 123 q5 -5 10 0"/><path d="M119 123 q5 -5 10 0"/></g><g class="acc acc-cold" fill="none" stroke="#6FB7FF" stroke-width="2.4" stroke-linecap="round"><path d="M58 112 l-8 -4 M56 122 h-10 M58 132 l-8 4"/><path d="M162 112 l8 -4 M164 122 h10 M162 132 l8 4"/><circle cx="146" cy="96" r="4" fill="#DDF1FF" stroke="none"/><circle cx="154" cy="88" r="2.6" fill="#DDF1FF" stroke="none"/></g><g class="acc acc-drool"><path d="M117 133 q4 7 0 11 q-4 -4 0 -11z" fill="#6FD3F0" stroke="#1B1F4B" stroke-width="1.4"/></g><g class="blush" opacity=".55"><ellipse cx="84" cy="128" rx="5" ry="3" fill="#E9776A"/><ellipse cx="136" cy="128" rx="5" ry="3" fill="#E9776A"/></g><rect x="66" y="140" width="88" height="12" rx="6" fill="#B23F36"/><rect x="66" y="140" width="88" height="8" rx="4" fill="#D9544A"/><g transform="translate(118 80) scale(1.18) translate(-118 -80)"><rect x="100" y="56" width="56" height="52" rx="22" fill="#D9925F"/><rect x="100" y="56" width="56" height="47" rx="22" fill="#F2B488"/><rect x="86" y="58" width="38" height="18" rx="9" fill="#D9925F"/><rect x="86" y="58" width="38" height="13" rx="6.5" fill="#F2B488"/><rect x="86" y="75" width="38" height="18" rx="9" fill="#D9925F"/><rect x="86" y="75" width="38" height="13" rx="6.5" fill="#F2B488"/><rect x="88" y="92" width="36" height="18" rx="9" fill="#D9925F"/><rect x="88" y="92" width="36" height="13" rx="6.5" fill="#F2B488"/><g transform="rotate(-18 131 56)"><rect x="112" y="46" width="40" height="20" rx="10" fill="#D9925F"/><rect x="112" y="46" width="40" height="15" rx="7.5" fill="#F2B488"/></g><ellipse cx="96" cy="63" rx="5" ry="2.4" fill="#FAD3AE"/><ellipse cx="96" cy="80" rx="5" ry="2.4" fill="#FAD3AE"/><ellipse cx="98" cy="97" rx="5" ry="2.4" fill="#FAD3AE"/></g></svg>`;
 const STAR = `<svg viewBox="16 22 88 82" width="118" height="108" aria-hidden="true"><path d="M58 26 L70 46 L92 40 L82 60 L100 74 L76 78 L74 100 L58 84 L40 98 L42 76 L20 70 L40 58 L32 36 L50 44 Z" fill="#E3A72F" stroke="#1F2A44" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduced = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const K = (x,y,r,sx=1,sy=1) => `translate(${x}px,${y}px) rotate(${r}deg) scale(${sx},${sy})`;
 const ONE_TAP = { dur:1150, hits:[.52], frames:[
   {transform:K(190,-330,30), offset:0, easing:'cubic-bezier(.2,.7,.3,1)'},
@@ -8405,6 +8439,7 @@ function accountHTML(){
     <div class="rows"><div>${L(st==='synced'?LU.cloudok:LU.cloud,14)}<span>${on?{loading:'Connecting…', saving:'Saving…', synced:'Backed up'+(SYNC.at?' · '+SYNC.at.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''), offline:'Offline. Changes are kept here and sync when you’re back online.', error:'Couldn’t reach your account. Changes are kept on this device.', local:'Saved on this device'}[st]:(STANDALONE?'Sign in to back up your passport and use it on other devices.':'Open Postmark while signed in to Claude to back up your passport and use it on other devices.')}</span></div>
       <div>${L(LU.shield,14)}<span>${n} stamp${n===1?'':'s'} · ${v} verified by location</span></div></div>
     ${locRowHTML()}
+    <div class="locrow" id="calmRow"><div class="lt"><b>Fewer animations</b><span>${document.documentElement.classList.contains('calm')?'On · the map and stamps move less, which helps on older phones.':'Off · everything moves and bounces.'}</span></div><button class="locsw ${document.documentElement.classList.contains('calm')?'on':''}" id="calmSw" role="switch" aria-checked="${document.documentElement.classList.contains('calm')}" aria-label="Fewer animations"></button></div>
     <div class="btns">${STANDALONE&&!on?(isGuest()?`<button id="authNew" style="background:var(--stamp-red);color:#fff">${L(LU.shield,14)}Create account</button><button id="authOpen">Sign in</button>`:`<button id="authOpen" style="background:var(--stamp-red);color:#fff">${L(LU.shield,14)}Sign in</button><button id="authNew">Create account</button>`):''}${on?`<button id="syncNow">${L(LU.cloud,14)}Sync now</button>`:''}${STANDALONE&&on?`<button id="signOut">Sign out</button>`:''}<button id="obOpen">${L(LU.star,14)}Getting started</button><button id="resetMe" class="danger ${resetArm?'sure':''}">${resetArm?'Tap again to erase everything':'Reset my passport'}</button>${on||SOC.uid?`<button id="delAcct" class="danger ${acctDelArm?'sure':''}">${acctDelArm?'Tap again to delete your account forever':'Delete my account'}</button>`:''}</div>
     ${acctDelArm?`<p class="delnote">${L(LU.trash,14)}<span>This deletes your account, passport, photos, postcards, friends and shared trips from Postmark’s servers and this device. It can’t be undone.</span></p>`:''}
     <a class="privlink" href="${PRIVACY_URL}" target="_blank" rel="noopener">${L(LU.shield,13)}Privacy policy</a><a class="privlink" href="${TERMS_URL}" target="_blank" rel="noopener" style="margin-left:14px">${L(LU.check,13)}Terms of use</a></section>`;
@@ -8418,7 +8453,7 @@ function syncPillHTML(){
 function paintAcct(){ const el=document.getElementById('acctName'); if(el && ACCT.signedIn) el.textContent = ACCT.name ? 'Signed in as '+ACCT.name : 'Signed in'; }
 function renderSync(){ setTimeout(paintAcct,0);
   const p=document.getElementById('syncPill'); if(p) p.outerHTML=syncPillHTML();
-  const o=$('#offline'); o.classList.toggle('on', !navigator.onLine); o.innerHTML=`${L(LU.cloudoff,14)}Offline mode · stamps save on this device`;
+  const o=$('#offline'); o.classList.toggle('on', !navigator.onLine); o.innerHTML=`${L(LU.cloudoff,14)}You’re offline · stamps and photos save here and sync later`;
 }
 addEventListener('online', ()=>{ renderSync(); toast('Back online'); if(SYNC.ref && (SYNC.dirty || SYNC.status!=='synced')) pushState(); });
 addEventListener('offline', ()=>{ if(SYNC.ref) SYNC.status='offline'; renderSync(); toast('You’re offline. Stamps will save on this device.'); });
@@ -8551,6 +8586,7 @@ $('#passport').addEventListener('click', e=>{
     if(verTaps>=5){ verTaps=0; setDemo(!DEMO); } return; }
   if(e.target.closest('#demoOff')) return setDemo(false);
   if(e.target.closest('#locSw')) return setLoc(!LOC.on);
+  if(e.target.closest('#calmSw')){ const on=!document.documentElement.classList.contains('calm'); document.documentElement.classList.toggle('calm', on); try{ localStorage.setItem('pm-calm', on?'1':'0'); }catch(err){} renderPassport(); renderAll(); return toast(on?'Fewer animations: on':'Fewer animations: off'); }
   if(e.target.closest('#authOpen')) return openAuth('in');
   if(e.target.closest('#authNew')) return openAuth('up');
   if(e.target.closest('#signOut')) return signOut();
