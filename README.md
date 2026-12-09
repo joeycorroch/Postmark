@@ -40,3 +40,7 @@ Every "been there" memory stamp shows the city's chosen stamp photo, and stamp p
 ## App Store and Google Play
 
 See `NATIVE.md`. The native apps are built with Capacitor from the `native/` folder. Run `supabase/account.sql` once so travellers can delete their account in the app, and replace the placeholder contact email in `privacy.html`.
+
+## Database setup
+
+Run `supabase/setup-all.sql` once in the Supabase SQL Editor (it combines every SQL file in the right order and is safe to re-run). Step-by-step guide: `SUPABASE_SETUP.md`.
