@@ -217,7 +217,7 @@ html.fresh .bqh .bqb .bnew{width:34px;height:51px;animation:bob 3s ease-in-out i
 /* new logo: Pip on a postage stamp */
 .plogo{position:relative;width:200px;height:228px;transform:rotate(-4deg);animation:logodrop .75s 1.1s both cubic-bezier(.2,.9,.3,1.25);filter:drop-shadow(0 18px 26px rgba(16,90,110,.28))}
 .plogo>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plogo .pip{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(30,43,51,.2))}
+.plogo .pip{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(30,43,51,.2))}
 .plogo .pip .par{animation:pwave .34s 2.2s ease-in-out 6 alternate,paridle 4s 4.3s ease-in-out infinite}
 .plogo .pmr{transform-origin:162px 44px;animation:pmring .45s 1.85s both cubic-bezier(.2,.9,.3,1.3)}
 .plogo .ssay{left:auto;right:-38px;top:-18px;border-radius:14px 14px 14px 4px}
@@ -402,6 +402,39 @@ html.fresh .evrow.got{border:0!important;background:linear-gradient(120deg,#FFE9
 @media (prefers-reduced-motion:reduce){.wani svg,.alids ellipse{animation:none!important}}
 .pchips.pcmsgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pchips.pcmsgs button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:8px 10px;border-radius:16px;font-size:12.5px;line-height:1.3;text-align:center}
+
+/* ---- fun, simple passport ---- */
+#pscroll .pgrp{display:none}
+#pscroll[data-pt="stamps"] .pgrp[data-g="stamps"],#pscroll[data-pt="memories"] .pgrp[data-g="memories"],#pscroll[data-pt="photos"] .pgrp[data-g="photos"],#pscroll[data-pt="collect"] .pgrp[data-g="collect"],#pscroll[data-pt="play"] .pgrp[data-g="play"],#pscroll[data-pt="me"] .pgrp[data-g="me"]{display:flex;flex-direction:column;gap:14px;animation:pgin .35s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pgin{from{opacity:0;transform:translateY(10px)}}
+.phead.pfun{padding:0 20px;margin-bottom:4px}
+.pcov2{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:18px 18px 16px;border-radius:30px;background:linear-gradient(140deg,#00D277 0%,#00B062 70%,#00A35A 100%);color:#fff;box-shadow:0 12px 26px rgba(0,176,98,.32),inset 0 -4px 0 rgba(0,0,0,.08)}
+.pcov2::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.16) 2px,transparent 2.5px) 0 0/18px 18px;-webkit-mask:linear-gradient(120deg,#000,transparent 75%);mask:linear-gradient(120deg,#000,transparent 75%);pointer-events:none}
+.pcov2::after{content:"";position:absolute;right:-62px;top:-58px;width:150px;height:150px;border-radius:50%;border:10px dashed rgba(255,255,255,.18);pointer-events:none}
+.pcov2 .pav{position:relative;z-index:1;width:92px;height:92px;padding:0;border:4px solid #fff;border-radius:26px;background:#C8F5D6;overflow:hidden;transform:rotate(-5deg);box-shadow:0 8px 16px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.pcov2 .pav:active{transform:rotate(-2deg) scale(.95)}
+.pcov2 .pav svg{width:100%;height:100%;display:block}
+.pcov2 .pct{position:relative;z-index:1;min-width:0}
+.pcov2 .pct small{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.2);font:800 10px var(--font-body);letter-spacing:.12em;text-transform:uppercase}
+.pcov2 h1{margin:6px 0 0!important;font:800 19px/1.15 var(--font-display)!important;color:#fff!important;letter-spacing:-.01em;padding-right:30px;overflow-wrap:anywhere}
+.pcov2 .pbig{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.pcov2 .pbig b{font:800 44px/1 var(--font-display);color:#FFC531;text-shadow:0 3px 0 rgba(0,0,0,.14)}
+.pcov2 .pbig span{font:700 15px var(--font-display);color:#E9FFF2}
+.pcov2 .sndbtn{position:absolute;z-index:2;top:12px;right:12px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22)!important;color:#fff;box-shadow:none}
+.pcov2 .pmini{grid-column:1/-1;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px}
+.pcov2 .pmini span{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.18);font:700 12px var(--font-body);color:#fff}
+.pcov2 .pmini svg{width:14px;height:14px}
+.ptiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}
+.ptiles button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px 10px;border:0;border-radius:22px;background:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--tc) 22%,#E3EDE7),0 8px 16px rgba(30,43,51,.06);color:var(--ink-navy);transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.ptiles button:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--tc) 22%,#E3EDE7)}
+.ptiles .ti{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:15px;background:color-mix(in srgb,var(--tc) 15%,#fff);color:var(--tc);overflow:hidden}
+.ptiles .ti svg{display:block}
+.ptiles b{font:700 13.5px var(--font-display)}
+.ptiles em{position:absolute;top:7px;right:8px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tc);font:800 11px/20px var(--font-display);font-style:normal}
+.ptiles button.on{background:var(--tc);color:#fff;box-shadow:0 5px 0 color-mix(in srgb,var(--tc) 70%,#000),0 10px 20px color-mix(in srgb,var(--tc) 35%,transparent);transform:translateY(-2px)}
+.ptiles button.on .ti{background:rgba(255,255,255,.22);color:#fff}
+.ptiles button.on em{background:#fff;color:var(--tc)}
+html:not(.fresh) .pcov2{background:var(--ink-navy)}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -8345,6 +8378,18 @@ function evShown(){ if(evAll) return EVENTS.slice().sort((a,b)=>evNextStart(a)<e
   return sorted.slice(0,Math.max(4,sorted.filter(e=>key(e)<2).length)); }
 function guestNagHTML(){ if(!isGuest()) return ''; const n=Object.keys(visited).length; if(n<3) return ''; let last=''; try{ last=localStorage.getItem('pm-guestnag')||''; }catch(e){} if(last && last>addDays(today(),-7)) return '';
   return `<div class="gnag"><span class="gi">${L(LU.shield,18)}</span><div><b>Keep your ${n} stamps safe</b><span>You’re exploring as a guest. A free account backs up your passport and lets you add friends.</span><div class="gb"><button id="authNew" class="pri">Create free account</button><button id="gnagLater">Later</button></div></div></div>`; }
+/* Passport: one fun cover, six big tiles, and only the chosen section below */
+let PTAB='stamps'; try{ PTAB=localStorage.getItem('pm-ptab')||'stamps'; }catch(e){}
+const PTABS=[['stamps','Stamps','stamp','#FF6B5B'],['memories','Memories','cal','#3D7BFF'],['photos','Photos','camera','#14B8D9'],['collect','Collect','star','#F5A700'],['play','Play','play','#00C56E'],['me','Me','',"#1E2B33"]];
+function passHeadHTML(nc,nm){ const nSt=Object.keys(visited).length, nC=Object.keys(COUNTRIES).filter(c=>COUNTRIES[c].cities.some(k=>visited[k])).length, nG=Object.keys(COUNTRIES).filter(c=>done(c)).length, st=streakNow();
+  const given=String((AVA.bio&&AVA.bio.given)||'').trim(), cnt={stamps:nc, memories:nm, photos:photos.length, collect:Object.keys(eventStamps).length+doneSets().length, play:Object.values(GST).reduce((n,x)=>n+(x.p||0),0)};
+  return `<div class="phead pfun"><div class="pcov2">
+      <button class="pav" id="editAv2" aria-label="Edit your passport photo">${avatarSVG(AVA,84)}</button>
+      <div class="pct"><small>${L(LU.stamp,12,2.6)}Passport</small><h1>${given?esc(given)+'’s':'Your'} passport</h1><div class="pbig"><b>${nSt}</b><span>stamp${nSt===1?'':'s'}</span></div></div>
+      <button class="sndbtn" id="sndBtn" aria-label="Sound settings">${L(SND.quiet?LU.moon:(soundOn||SND.music)?LU.vol:LU.mute,20)}</button>
+      <div class="pmini"><span>${GLOBE_I}${nC} ${nC===1?'country':'countries'}</span><span>${FLAME_I}${st} day streak</span><span>${L(LU.star,14)}${nG} gold</span></div></div>
+    <nav class="ptiles" aria-label="Passport sections">${PTABS.map(([id,lab,ic,col])=>`<button data-ptab="${id}" class="${PTAB===id?'on':''}" style="--tc:${col}" aria-pressed="${PTAB===id}"><span class="ti">${id==='me'?avatarSVG(AVA,30):L(LU[ic],22,2.4)}</span><b>${lab}</b>${cnt[id]!=null?`<em>${cnt[id]}</em>`:''}</button>`).join('')}</nav></div>`; }
+function setPTab(id){ if(!PTABS.some(t=>t[0]===id)) return; PTAB=id; try{ localStorage.setItem('pm-ptab',id); }catch(e){} renderPassport(); const sc=$('#pscroll'), nv=sc&&sc.querySelector('.ptiles'); if(sc&&nv&&sc.scrollTop>nv.offsetTop) sc.scrollTo({top:nv.offsetTop-8}); }
 function renderPassport(){ saveState();
   const cs = Object.keys(COUNTRIES).filter(c=>vgot(c).length);
   const nc = Object.keys(CITIES).filter(id=>visited[id]&&verified[id]).length;
@@ -8352,9 +8397,9 @@ function renderPassport(){ saveState();
   const head = cs.length ? `${cs.length} ${cs.length>1?'countries':'country'} and ${nc} ${nc>1?'cities':'city'} stamped on the spot.` : (nm?'No on-the-spot stamps yet.':'No stamps yet.');
   const jump = Object.keys(visited).length ? `<nav class="pjump" aria-label="Passport sections"><button data-jump="#pStamps"><i class="r"></i>Stamps <b>${nc}</b></button><button data-jump="#pMem"><i class="b"></i>Memories <b>${nm}</b></button><button data-jump="#pCol">Collections</button><button data-jump="#pEv">Events</button><button data-jump="#pAni">Animals</button><button data-jump="#pRew">Rewards</button></nav>` : '';
   $('#passport').className = 'cover-'+cover;
-  $('#passport').innerHTML = `<div id="pscroll"><div class="phead"><button class="sndbtn" id="sndBtn" aria-label="Sound settings">${L(SND.quiet?LU.moon:(soundOn||SND.music)?LU.vol:LU.mute,20)}</button><span class="eyebrow">Postmark</span><h1>Your passport</h1><p>${head}</p>${document.documentElement.classList.contains('fresh')?pStatsHTML():''}${syncPillHTML()}${Object.keys(verified).filter(k=>visited[k]).length?`<span class="honest">${L(LU.shield,14)}Verified traveller · ${Object.keys(verified).filter(k=>visited[k]).length} stamps checked by location</span>`:''}${jump}</div>
+  $('#passport').innerHTML = `<div id="pscroll" data-pt="${PTAB}">${passHeadHTML(nc,nm)}
   ${guestNagHTML()}
-  ${bioHTML()}
+  <div class="pgrp" data-g="stamps">
   ${stampLogHTML()}
   ${cs.length?'':nm?`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>No on-the-spot stamps yet</b><p>Your ${nm} past ${nm>1?'visits are':'visit is'} on your memory page below. Stamp a city while you’re there to fill these pages with red landmark stamps.</p><div class="erow"><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button><button class="btn blue" data-jump="#pMem">See memories</button></div></div>`:`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>Your passport is empty</b><p>Every city you visit earns a stamp. Pick a place on the map and mark it as visited.</p><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button></div>`}
   <div class="pcards" id="pStamps">${cs.map(c=>{const K=COUNTRIES[c], vs=vgot(c), n=vs.length, g=n>=goldNeed(c), mem=K.cities.filter(isPast), lock=K.cities.filter(k=>!visited[k]);
@@ -8367,14 +8412,15 @@ function renderPassport(){ saveState();
         ? `<button class="tile re ${eventStamps[k]?'evst':''}" data-restamp="${k}" aria-label="Stamp ${CITIES[k].name} again"><span class="vdot" title="Verified">${L(LU.check,11,3)}</span>${eventStamps[k]?`<span class="evb">${document.documentElement.classList.contains('fresh')?`<i class="evemo2">${evIcon(EVENTS.find(x=>x.id===eventStamps[k].ev))}</i>`:L(LU.spark,12,2.4)}</span>`:''}${vSq(k,36)}<b>${CITIES[k].short||CITIES[k].name}</b></button>`
         : visited[k] ? `<button class="tile mem" data-popen="${k}" aria-label="${CITIES[k].name}: on your memory page. Stamp it on the spot to verify">${phCoverURL(k)?pastStamp(k,44):L(LU.cal,18,2.2)}<b>${CITIES[k].short||CITIES[k].name}</b><small>Memory</small></button>`
         : `<div class="tile lock">${L(LU.lock,18)}<b>${CITIES[k].short||CITIES[k].name}</b></div>`).join('')}${more>0?`<button class="tile more" data-pexp="${c}" aria-label="Show ${more} more cities"><b>+${more}</b><small>more</small></button>`:''}</div></section>`;}).join('')}</div>
-  ${phPassHTML()}
-  ${beenHTML()}
-  ${weekHTML()}
-  ${yirCardHTML()}
+  </div>
+  <div class="pgrp" data-g="photos">${phPassHTML()}</div>
+  <div class="pgrp" data-g="memories">${beenHTML()}</div>
+  <div class="pgrp" data-g="play">${gamesHTML()}${weekHTML()}${yirCardHTML()}</div>
+  <div class="pgrp" data-g="collect">
   <div class="psec" id="pCol"><div class="psh"><h2>Collections</h2><span>${doneSets().length} of ${SETS.length} complete</span></div><p class="psub">Only stamps made on the spot count toward collections and gold.</p>
     <div class="sets">${SETS.map(st=>{const n=setGot(st).length, on=n===st.cities.length;
       return `<div class="setc ${on?'on':''}">${badgeSVG(st,on,58)}<b>${st.name}</b><span>${on?'Complete':`${n} of ${st.cities.length}`}</span><small>${st.cities.map(id=>vst(id)?`<i>${CITIES[id].name}</i>`:CITIES[id].name).join(' · ')}</small></div>`}).join('')}</div></div>
-  ${gamesHTML()}<div class="psec" id="pAni"><div class="psh"><h2>Animal spotter</h2><span>${animalsSeen.filter(k=>ANIMALS.some(a=>a.k===k)).length} of ${ANIMALS.length} spotted</span></div><p class="psub">Tap the animals on the world map to spot them. Each full set of 12 wins a reward.</p>
+  <div class="psec" id="pAni"><div class="psh"><h2>Animal spotter</h2><span>${animalsSeen.filter(k=>ANIMALS.some(a=>a.k===k)).length} of ${ANIMALS.length} spotted</span></div><p class="psub">Tap the animals on the world map to spot them. Each full set of 12 wins a reward.</p>
     ${[1,2].map(st=>{ const L2=ANIMALS.filter(a=>(a.set||1)===st), got=L2.filter(a=>animalsSeen.includes(a.k)).length; return `<div class="aniset"><b>Set ${st}</b><span>${got} of ${L2.length} · ${st===1?'Safari hat':'Ranger badge'}</span></div><div class="anigrid">${L2.map(a=>{ const on=animalsSeen.includes(a.k); return `<div class="anic ${on?'on':''}"><span class="ai"><svg viewBox="-13 -13 26 26" width="40" height="40" aria-hidden="true">${a.svg}</svg>${on?'':'<em>?</em>'}</span><b>${on?esc(a.name):'Not yet'}</b><small>${esc(a.where)}</small></div>`; }).join('')}</div>`; }).join('')}</div>
   <div class="psec" id="pEv"><div class="psh"><h2>Shiny stamps</h2><span>${Object.keys(eventStamps).length} collected</span></div><p class="psub">Stamp a city during its festival to get a rare shiny version. ${EVENTS.filter(evLive).length?`<b>${EVENTS.filter(evLive).length} on right now!</b>`:`Next up: ${esc(EVENTS.slice().sort((a,b)=>evNextStart(a)<evNextStart(b)?-1:1)[0].name)}.`}</p><div class="evlist">${evShown().map(e=>{ const got2=Object.entries(eventStamps).find(([,v])=>v.ev===e.id), live=e.cities.some(c=>activeEvent(c)&&activeEvent(c).id===e.id), C0=CITIES[got2?got2[0]:e.cities[0]], K0=COUNTRIES[C0.c];
       return `<div class="evrow ${got2?'got':live?'live':''}"><span class="sq" style="background:${K0.color}">${lm(C0.icon,'on').replace('<svg','<svg width="26" height="26"')}<i class="evemo">${evIcon(e)}</i></span><div><b>${e.name}</b><span>${e.cities.map(c=>CITIES[c].name).join(' or ')} · ${got2?'collected '+dLong(got2[1].date):e.when}</span></div>${got2?`<em>${L(LU.check,10,3)}</em>`:live?'<em style="background:var(--city-kyoto)">ON NOW</em>':''}</div>`; }).join('')}${evShown().length<EVENTS.length?`<button class="lmore" id="evMore">Show all ${EVENTS.length} events</button>`:''}</div></div>
@@ -8382,9 +8428,11 @@ function renderPassport(){ saveState();
     <div class="wardrobe">${OUTFITS.map(o=>{const ok=unlockedBy(o.set); return `<button class="ward ${ok?'':'lock'} ${outfit===o.id?'on':''}" data-outfit="${o.id}" ${ok?'':'aria-disabled="true"'}><span class="prev">${miniHand(o.id,84)}</span><b>${o.name}</b><small>${ok?(outfit===o.id?'Wearing':'Tap to wear'):'Complete '+SETS.find(st=>st.id===o.set).name}</small></button>`}).join('')}
       ${COVERS.map(cv2=>{const ok=unlockedBy(cv2.set); return `<button class="ward ${ok?'':'lock'} ${cover===cv2.id?'on':''}" data-cover="${cv2.id}" ${ok?'':'aria-disabled="true"'}><span class="prev"><span class="covsw ${cv2.id}"></span></span><b>${cv2.name} cover</b><small>${ok?(cover===cv2.id?'On your passport':'Tap to use'):'Complete '+SETS.find(st=>st.id===cv2.set).name}</small></button>`}).join('')}</div></div>
   ${sent.length?`<div class="psec" style="padding-bottom:0"><div class="psh"><h2>Postcards sent</h2><span>${sent.length}</span></div></div>${sentTinHTML()}`:''}
+  </div>
+  <div class="pgrp" data-g="me">${bioHTML()}
   ${accountHTML()}
   <button class="verfoot" id="verTap">POSTMARK · v0.9 beta${DEMO?' · demo mode':''}</button>
-  ${DEMO?`<div class="demo" style="margin-top:8px"><small>App icon</small><div class="iconrow">${[[60,'Home screen'],[40,'Settings'],[29,'Spotlight']].map(([z,l],i)=>`<figure>${ICON(z,'d'+i)}<figcaption>${l}</figcaption></figure>`).join('')}</div><small>Demo controls</small><button id="mapBtn">Map style: ${MAPSTYLE==='real'?(REAL?'Real':'Real (loading…)')+' · tap for Hand-drawn':'Hand-drawn · tap for Real'}</button><button id="palBtn">Colours: ${document.documentElement.classList.contains('bright')?'Bright (tap for Classic)':'Classic (tap for Bright)'}</button><button id="unlockAll">Unlock all rewards</button><button id="showSplash">Show the opening screen</button><button id="resetA">Reset to the demo passport</button><button id="resetB">Start with an empty passport</button><button id="demoOff">Turn off demo mode</button></div>`:''}</div>`;
+  ${DEMO?`<div class="demo" style="margin-top:8px"><small>App icon</small><div class="iconrow">${[[60,'Home screen'],[40,'Settings'],[29,'Spotlight']].map(([z,l],i)=>`<figure>${ICON(z,'d'+i)}<figcaption>${l}</figcaption></figure>`).join('')}</div><small>Demo controls</small><button id="mapBtn">Map style: ${MAPSTYLE==='real'?(REAL?'Real':'Real (loading…)')+' · tap for Hand-drawn':'Hand-drawn · tap for Real'}</button><button id="palBtn">Colours: ${document.documentElement.classList.contains('bright')?'Bright (tap for Classic)':'Classic (tap for Bright)'}</button><button id="unlockAll">Unlock all rewards</button><button id="showSplash">Show the opening screen</button><button id="resetA">Reset to the demo passport</button><button id="resetB">Start with an empty passport</button><button id="demoOff">Turn off demo mode</button></div>`:''}</div></div>`;
 }
 $('#passport').addEventListener('click', e=>{
   if(e.target.closest('#goMap')) return tab('map');
@@ -8397,7 +8445,8 @@ $('#passport').addEventListener('click', e=>{
   const lf=e.target.closest('[data-logf]'); if(lf) return keep(()=>{ logF=lf.dataset.logf; logAll=false; });
   const px=e.target.closest('[data-pexp]'); if(px) return keep(()=>pExp.add(px.dataset.pexp));
   if(e.target.closest('#evMore')) return keep(()=>{ evAll=true; });
-  const jp=e.target.closest('[data-jump]'); if(jp){ const sc=$('#pscroll'), el=$(jp.dataset.jump); if(el) sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-12,behavior:'smooth'}); return; }
+  const pt=e.target.closest('[data-ptab]'); if(pt){ try{ thud&&thud(300,.04); }catch(err){} return setPTab(pt.dataset.ptab); }
+  const jp=e.target.closest('[data-jump]'); if(jp){ const g0=$(jp.dataset.jump)&&$(jp.dataset.jump).closest('.pgrp'); if(g0&&g0.dataset.g!==PTAB) setPTab(g0.dataset.g); const sc=$('#pscroll'), el=$(jp.dataset.jump); if(el) sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-12,behavior:'smooth'}); return; }
   if(e.target.closest('#addPast')) return openPastSheet();
   if(e.target.closest('#yirBtn')) return openYir();
   if(e.target.closest('#verTap')){ const now=Date.now(); verTaps=(now-verT<2500?verTaps:0)+1; verT=now;
@@ -8413,7 +8462,7 @@ $('#passport').addEventListener('click', e=>{
   if(e.target.closest('#resetMe')){ if(!resetArm){ resetArm=true; renderPassport(); setTimeout(()=>{ if(resetArm){ resetArm=false; if(!$('#passport').hidden) renderPassport(); } }, 4000); return; }
     resetArm=false; visited={}; unlocked={}; sent=[]; verified={}; eventStamps={}; trips=[]; activeTrip=null; inbox=[]; mailDays=[]; outfit='postie'; cover='classic'; demoAll=false; knownUnlocks=null; saveTrips(); checkUnlocks(); renderAll(); renderPassport(); renderFriends(); return toast('Passport erased. Stamp any city to start again.'); }
   const po=e.target.closest('[data-popen]'); if(po) return openCard(po.dataset.popen);
-  if(e.target.closest('#editAv')){ if(stamping) return; return openAvatar(); }
+  if(e.target.closest('#editAv,#editAv2')){ if(stamping) return; return openAvatar(); }
   if(e.target.closest('#mapBtn')){ MAPSTYLE = MAPSTYLE==='real' ? 'drawn' : 'real'; try{ localStorage.setItem('pm-mapstyle', MAPSTYLE); }catch(err){}
     if(MAPSTYLE==='real' && !REAL){ renderPassport(); return loadReal(); } renderAll(); renderPassport(); return toast(MAPSTYLE==='real'?'Real maps on':'Hand-drawn maps on'); }
   if(e.target.closest('#palBtn')){ const b=document.documentElement.classList.toggle('bright'); document.documentElement.classList.toggle('fresh', b); try{ localStorage.setItem('pm-pal', b?'bright':'classic'); }catch(err){} renderAll(); renderPassport(); return toast(b?'Bright colours on':'Classic colours on'); }
