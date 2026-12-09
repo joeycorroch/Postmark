@@ -435,6 +435,7 @@ html.fresh .evrow.got{border:0!important;background:linear-gradient(120deg,#FFE9
 .ptiles button.on .ti{background:rgba(255,255,255,.22);color:#fff}
 .ptiles button.on em{background:#fff;color:var(--tc)}
 html:not(.fresh) .pcov2{background:var(--ink-navy)}
+.fpair.one{grid-template-columns:1fr!important}
 /* springy taps */
 html.fresh :is(button,.wcard,.wcd,.tcard,.fcard,.setc,.anic,.chip,.tile,.kt,.sr,.step){transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
 html.fresh :is(button,.wcard,.tcard,.fcard,.sr,.step):active:not(:disabled){transform:scale(.955)}
@@ -6933,6 +6934,9 @@ const AV_DEFAULT={body:'m', skin:1, eyes:0, eyeS:'round', lashes:'n', brows:'sof
   no:'PM'+String(Math.floor(1e6+Math.random()*8.9e6)), bio:{given:'', sur:'', dob:'', sex:'', nat:'', home:''}};
 let AVA = JSON.parse(JSON.stringify(AV_DEFAULT));
 try{ const saved=JSON.parse(localStorage.getItem('pm-av')||'null'); if(saved){ if(!saved.v2){ saved.v2=1; if(saved.outfit==='tee'&&(saved.top===0||saved.top===undefined)){ saved.outfit='traveller'; saved.top=saved.body==='f'?13:3; } if(saved.hair==='short'&&saved.body!=='f') saved.hair='messy'; } AVA={...AVA, ...saved, bio:{...AVA.bio, ...(saved.bio||{})}}; } }catch(e){}
+/* the passport keeps one Name (no surname, date of birth or sex): older passports are merged into it */
+function cleanBio(a){ const b=a&&a.bio; if(!b) return; if(b.sur){ b.given=[b.given,b.sur].filter(Boolean).join(' ').slice(0,32); } b.sur=''; b.dob=''; b.sex=''; }
+cleanBio(AVA);
 function shade(hex,f){ const n=parseInt(hex.slice(1),16), m=c=>Math.max(0,Math.min(255,Math.round(f<0?c*(1+f):c+(255-c)*f)));
   return '#'+[n>>16,(n>>8)&255,n&255].map(c=>m(c).toString(16).padStart(2,'0')).join(''); }
 const HAIR = {
@@ -7218,8 +7222,8 @@ function weekHTML(){
 const fmtDob = iso => iso ? dUp(iso) : '';
 const mrzName = t => (t||'').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z ]/g,'').trim().replace(/\s+/g,'<');
 function mrzLines(){
-  const b=AVA.bio, l1=('P<PMK'+(mrzName(b.sur)||'TRAVELLER')+'<<'+(mrzName(b.given)||'POSTMARK')).padEnd(44,'<').slice(0,44);
-  const dob=b.dob?b.dob.slice(2).replace(/-/g,''):'<<<<<<', sex=b.sex||'<', iss=(firstStampISO()||today()).slice(2).replace(/-/g,'');
+  const b=AVA.bio, l1=('P<PMK'+(mrzName(b.given)||'POSTMARK<TRAVELLER')).padEnd(44,'<').slice(0,44);
+  const dob='<<<<<<', sex='<', iss=(firstStampISO()||today()).slice(2).replace(/-/g,'');
   const l2=(myCode().replace('-','').padEnd(9,'<')+'7PMK'+dob+'4'+sex+iss+'2'+'STAMPS'+String(Object.keys(visited).length).padStart(2,'0')).padEnd(44,'<').slice(0,44);
   return esc(l1)+'\n'+esc(l2);
 }
@@ -7298,15 +7302,13 @@ $('#yir').addEventListener('click', async e=>{
 });
 function bioHTML(){
   const b=AVA.bio, v=(t,ph)=>t?`<dd>${esc(t)}</dd>`:`<dd class="nil">${ph}</dd>`;
-  const sig=[b.given,b.sur].filter(Boolean).join(' ')||'';
+  const sig=b.given||'';
   return `<section class="bio" aria-label="Passport data page">
     <div class="biohd"><span>POSTMARK PASSPORT</span><span>PASSEPORT · PASAPORTE</span></div>
     <div class="biorow"><button class="photo ${photoStamped?'stamped':''} ${AVA.frame&&AVA.frame!=='none'?'f-'+AVA.frame:''}" id="editAv" aria-label="Edit your passport photo and details">${avatarSVG(AVA,104)}<span class="holo"></span>${AVA.made?'':'<span class="tapme">Tap to make yours</span>'}<span class="pen">${L(LU.pen,14)}</span></button>
       <dl>
         <div><dt>Type <i>/ Type</i></dt><dd>P</dd></div><div><dt>Passport no.</dt><dd>${myCode()}</dd></div>
-        <div class="w"><dt>Surname <i>/ Nom</i></dt>${v(b.sur,'Add your surname')}</div>
-        <div class="w"><dt>Given names <i>/ Prénoms</i></dt>${v(b.given,'Add your name')}</div>
-        <div><dt>Date of birth</dt>${v(fmtDob(b.dob),'Optional')}</div><div><dt>Sex</dt>${v(b.sex,'Optional')}</div>
+        <div class="w"><dt>Name <i>/ Nom</i></dt>${v(b.given,'Add your name')}</div>
         <div><dt>Nationality</dt>${v(b.nat,'Optional')}</div><div><dt>Home city</dt>${v(b.home,'Optional')}</div>
         <div><dt>Date of issue</dt><dd>${dUp(firstStampISO()||today())}</dd></div><div><dt>Stamps</dt><dd>${Object.keys(visited).length} · ${Object.keys(verified).filter(k=>visited[k]).length} verified</dd></div>
       </dl></div>
@@ -7327,10 +7329,9 @@ function avPane(){
   if(avTab==='clothes') return swatch('top',TOPC,'Colour')+thumbs('outfit','Outfit');
   if(avTab==='style') return thumbs('hat','Hats')+thumbs('glasses','Glasses')+thumbs('neck','Necklaces')+thumbs('ears','Earrings');
   if(avTab==='glow') return `<p class="avnote">Special effects. Most are locked: keep stamping, collecting and sending postcards to earn them.</p>`+thumbs('aura','Aura')+thumbs('frame','Photo frame')+thumbs('bgx','Special background')+swatch('bg',BGC,'Background colour');
-  const b=draft.bio, f=(k,label,type='text',ph='')=>`<label class="fld">${label}<input data-bio="${k}" type="${type}" value="${esc(b[k])}" maxlength="24" placeholder="${ph}" autocomplete="off"></label>`;
+  const b=draft.bio, f=(k,label,type='text',ph='',mx=24)=>`<label class="fld">${label}<input data-bio="${k}" type="${type}" value="${esc(b[k])}" maxlength="${mx}" placeholder="${ph}" autocomplete="off"></label>`;
   return `<p class="avnote">Everything here is optional and just for fun. It’s saved only in this browser.</p>
-    <div class="fpair">${f('given','Given names','text','Alex')}${f('sur','Surname','text','Rivera')}</div>
-    <div class="fpair">${f('dob','Date of birth','date')}<label class="fld">Sex<select data-bio="sex"><option value="">Prefer not to say</option>${['F','M','X'].map(o=>`<option ${b.sex===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+    <div class="fpair one">${f('given','Name','text','Alex Rivera',32)}</div>
     <div class="fpair">${f('nat','Nationality','text','Australian')}${f('home','Home city','text','Sydney')}</div>`;
 }
 function renderAv(){
@@ -8051,7 +8052,7 @@ function applyState(d){
   if(!d || d.v!==1) return;
   if(Array.isArray(d.photos)) photos=d.photos.filter(p=>p&&typeof p.id==='string'&&CITIES[p.city]); if(d.phCover&&typeof d.phCover==='object') phCover=d.phCover;
   if(d.visited) visited=d.visited; if(d.unlocked) unlocked=d.unlocked; if(d.sent) sent=d.sent; if(d.verified) verified=d.verified; if(d.eventStamps) eventStamps=d.eventStamps;
-  if(Array.isArray(d.trips)) trips=d.trips; if('activeTrip' in d) activeTrip=d.activeTrip; if(d.AVA) AVA={...AVA, ...d.AVA, bio:{...AVA.bio, ...(d.AVA.bio||{})}};
+  if(Array.isArray(d.trips)) trips=d.trips; if('activeTrip' in d) activeTrip=d.activeTrip; if(d.AVA){ AVA={...AVA, ...d.AVA, bio:{...AVA.bio, ...(d.AVA.bio||{})}}; cleanBio(AVA); }
   if(d.outfit) outfit=d.outfit; if(d.cover) cover=d.cover; if(Array.isArray(d.inbox)) inbox=d.inbox; if(Array.isArray(d.mailDays)) mailDays=d.mailDays; if(Array.isArray(d.balloon)) factsRead=d.balloon.filter(k=>CITIES[k]); if(Array.isArray(d.ani)) animalsSeen=d.ani.filter(k=>typeof k==='string'); if(d.bq && typeof d.bq.d==='string' && Array.isArray(d.bq.picks)) BQ={d:d.bq.d, picks:d.bq.picks.filter(n=>Number.isInteger(n)).slice(0,7)}; if(Number.isFinite(d.bqt)) bqTotal=d.bqt; if(d.bqs && typeof d.bqs.last==='string') bqStreak={last:d.bqs.last, n:+d.bqs.n||0, best:+d.bqs.best||0}; if(Array.isArray(d.bottles)) notesRead=d.bottles.filter(k=>typeof k==='string'); if(typeof d.tinStyle==='string' && TIN_STYLES.some(x=>x.id===d.tinStyle)) tinStyle=d.tinStyle;
   if(Array.isArray(d.earned)) d.earned.forEach(k=>earnedWeekly.add(k)); if(d.mailEver) mailEver=true;
   if(Array.isArray(d.fnotes)) friendNotes=d.fnotes.filter(n=>n&&typeof n.uid==='string');
@@ -8239,7 +8240,7 @@ async function initSync(){
   }catch(e){ SYNC.status=navigator.onLine?'error':'offline'; SYNC.dirty=true; renderSync(); }
 }
 /* ---------- friends: public cards, friend codes and the shared postbox ---------- */
-function myCard(){ const {bio, no, ...av}=AVA; const card={code:myCode(), given:String((AVA.bio&&AVA.bio.given)||'').slice(0,24), home:String((AVA.bio&&AVA.bio.home)||'').slice(0,40), av, cities:{...visited}};
+function myCard(){ const {bio, no, ...av}=AVA; const card={code:myCode(), given:String((AVA.bio&&AVA.bio.given)||'').slice(0,32), home:String((AVA.bio&&AVA.bio.home)||'').slice(0,40), av, cities:{...visited}};
   if(AUTH.configured){ const cv={}; for(const c in phCover){ const p=photos.find(x=>x.id===phCover[c]); if(p&&p.cloud&&!p.priv&&visited[c]) cv[c]=p.id; } card.covers=cv; } return card; }
 async function publishCard(){
   if(!SOC.db || !SOC.uid) return; const card=myCard(), str=JSON.stringify(card); if(str===SOC.lastCard) return;
@@ -8382,7 +8383,7 @@ function guestNagHTML(){ if(!isGuest()) return ''; const n=Object.keys(visited).
 let PTAB='stamps'; try{ PTAB=localStorage.getItem('pm-ptab')||'stamps'; }catch(e){}
 const PTABS=[['stamps','Stamps','stamp','#FF6B5B'],['memories','Memories','cal','#3D7BFF'],['photos','Photos','camera','#14B8D9'],['collect','Collect','star','#F5A700'],['play','Play','play','#00C56E'],['me','Me','',"#1E2B33"]];
 function passHeadHTML(nc,nm){ const nSt=Object.keys(visited).length, nC=Object.keys(COUNTRIES).filter(c=>COUNTRIES[c].cities.some(k=>visited[k])).length, nG=Object.keys(COUNTRIES).filter(c=>done(c)).length, st=streakNow();
-  const given=String((AVA.bio&&AVA.bio.given)||'').trim(), cnt={stamps:nc, memories:nm, photos:photos.length, collect:Object.keys(eventStamps).length+doneSets().length, play:Object.values(GST).reduce((n,x)=>n+(x.p||0),0)};
+  const given=String((AVA.bio&&AVA.bio.given)||'').trim().split(/\s+/)[0], cnt={stamps:nc, memories:nm, photos:photos.length, collect:Object.keys(eventStamps).length+doneSets().length, play:Object.values(GST).reduce((n,x)=>n+(x.p||0),0)};
   return `<div class="phead pfun"><div class="pcov2">
       <button class="pav" id="editAv2" aria-label="Edit your passport photo">${avatarSVG(AVA,84)}</button>
       <div class="pct"><small>${L(LU.stamp,12,2.6)}Passport</small><h1>${given?esc(given)+'’s':'Your'} passport</h1><div class="pbig"><b>${nSt}</b><span>stamp${nSt===1?'':'s'}</span></div></div>
