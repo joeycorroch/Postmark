@@ -1981,6 +1981,12 @@ svg .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s e
 .wpan{position:absolute;left:0;top:0;width:0;height:100%;will-change:transform}
 .wtile{position:absolute;top:0;width:0;height:100%}
 .art .wtile svg.map{inset:auto;left:0}
+/* smooth panning on phones: the land (with its soft raised shadows) gets its own layer, drawn once and slid by the GPU,
+   so the little animations above it never force the shadows to be redrawn; and while a finger is dragging the map,
+   those animations and the paper grain pause, so every frame is just a slide */
+.art .wtile svg.map{will-change:transform;transform:translateZ(0)}
+#art-world.drag .wlt,#art-world.drag .wglow,#art-world.drag .wline,#art-world.drag .wcloud>g,#art-world.drag .wboat,#art-world.drag .wani,#art-world.drag .wani *{animation-play-state:paused!important}
+#art-world.drag::after{visibility:hidden}
 .wtile .bub{width:38px;height:38px;font-size:16px;overflow:visible}
 svg.wov{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;z-index:2}
 svg.wov.wnl{z-index:1}
@@ -5273,13 +5279,13 @@ function worldZoomTo(k, mx, my){ hushPip(); const p=$('#wpan'); const nz=Math.ma
         const k=z.k, A=z.m[0]+(worldPan-z.m0[0])*k, oyNew=z.m[1]+(WG.oy-z.m0[1])*k, nz=WZ*k;
         WZ=Math.max(1,Math.min(WZMAX,nz)); worldPan=(A-195*(1-k))/k; WY=oyNew-(WG.cy-206.5*WG.z0*WZ); $('#art-world').innerHTML=artHTML('world'); paintWorldZoom(); }
       else apply(); setTimeout(()=>{ moved=false; }, 60); return; }
-    if(!d) return; const dd=d; d=null; el().classList.remove('drag');
+    if(!d) return; const dd=d; d=null; if(!moved) el().classList.remove('drag');
     if(!moved){ /* double tap on the ocean or land: zoom in there, or back out */
       if(!e.target.closest('.bub,.wsign,.me,button,.wev,.wfr,.wcotd,.wplane,.wball,.wboatw,.wani,.wsheet')){ const now=performance.now(); if(now-lastTap<320 && Math.hypot(pe[0]-lastXY[0],pe[1]-lastXY[1])<40){ lastTap=0; if(WZ>1.4) worldZoomTo(1/WZ,195,pe[1]); else worldZoomTo(2.2,pe[0],pe[1]); } else { lastTap=now; lastXY=pe; } }
       return; }
     if(dd.dy){ WY+=dd.dy; $('#art-world').innerHTML=artHTML('world'); }
-    const glide=()=>{ vel*=.94; if(Math.abs(vel)<.25 || level!=='world') return; worldPan=wrapPan(worldPan+vel); apply(); raf=requestAnimationFrame(glide); };
-    if(!reduced()) raf=requestAnimationFrame(glide); setTimeout(()=>{ moved=false; }, 60); };
+    const glide=()=>{ vel*=.94; if(Math.abs(vel)<.25 || level!=='world'){ const w=el(); if(w) w.classList.remove('drag'); return; } worldPan=wrapPan(worldPan+vel); apply(); raf=requestAnimationFrame(glide); };
+    if(!reduced()) raf=requestAnimationFrame(glide); else el().classList.remove('drag'); setTimeout(()=>{ moved=false; }, 60); };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
   addEventListener('wheel', e=>{ if(level!=='world' || busy || !e.target.closest('#art-world')) return; e.preventDefault();
     if(e.ctrlKey){ const p=P(e); clearTimeout(window.__wwt); const k=Math.exp(-e.deltaY*0.01); window.__wk=(window.__wk||1)*k; window.__wm=p;
