@@ -6,6 +6,7 @@ The app is wrapped with [Capacitor](https://capacitorjs.com), which runs the sam
 - **Location:** “Stamp here” uses the phone’s own location service (Capacitor Geolocation) instead of the browser’s.
 - **Haptics:** a firm tap when Pip’s stamp lands.
 - **Account deletion:** Passport → Account → “Delete my account” (Apple requires this). Run `supabase/account.sql` once in the Supabase SQL Editor first.
+- **Sign in with Google:** Google blocks its sign-in page inside apps, so the app opens Google in the phone's own browser (Capacitor Browser) and comes back through the link `postmarkapp://auth-callback`. `npm run sync` adds that link to Android and iPhone for you (`scripts/deep-links.mjs`), and it is already on Supabase's list of allowed redirect URLs (Authentication → URL Configuration). If you ever change it, change all three.
 - **Android back button:** closes the open card, sheet or photo first, then steps back through the map, and only then leaves the app (Capacitor App plugin).
 - **Community safety:** friend rules to accept before adding friends, Report and Block on every friend and their photos, and a blocked list in Passport → Me. Run `supabase/moderation.sql` once (after `together.sql` and `photos.sql`). Reports appear in Supabase → Table Editor → `reports`.
 - **Privacy policy:** `privacy.html`, linked from the Account section. Replace the placeholder contact email before submitting.
@@ -19,7 +20,9 @@ The app is wrapped with [Capacitor](https://capacitorjs.com), which runs the sam
    npm run build:web
    npx cap add ios
    npx cap add android
+   npm run sync
    ```
+   The last line copies the app in and sets up the Google sign-in return link.
 3. Change `appId` in `native/capacitor.config.json` to your own reverse-domain ID (for example `com.yourname.postmark`) **before** step 2 if you can. It must match the bundle ID you create in App Store Connect.
 
 ## Permissions text (needed or Apple will reject the build)

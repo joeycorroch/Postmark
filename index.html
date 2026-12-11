@@ -8234,7 +8234,7 @@ const AUTH = {client:null, user:null, mode:'in', busy:false, msg:null, configure
 async function supaClient(){
   if(AUTH.client || !AUTH.configured) return AUTH.client;
   const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
-  AUTH.client=m.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+  AUTH.client=m.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:!NATIVE, flowType:NATIVE?'pkce':'implicit'}});
   return AUTH.client;
 }
 /* the same get / set / onSnapshot shape the Claude-page database uses, backed by one row per traveller */
@@ -8345,6 +8345,36 @@ function renderAuth(){
 }
 function openAuth(mode){ AUTH.mode=mode||'in'; AUTH.msg=null; AUTH.busy=false; renderAuth(); $('#auth').classList.add('on'); $('#auth').scrollTop=0; }
 function closeAuth(){ $('#auth').classList.remove('on'); $('#auth').innerHTML=''; }
+/* ---------- Google sign-in inside the Android / iPhone app: Google blocks its sign-in page inside apps, so open it in the
+   phone's own browser, then come back through the postmarkapp://auth-callback link and finish signing in here */
+const NATIVE_REDIRECT='postmarkapp://auth-callback';
+async function nativeOAuth(provider){
+  const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
+  if(!B){ AUTH.msg={t:'err', text:'Google sign-in needs the latest version of the app. For now, use your email and a password.'}; return renderAuth(); }
+  const r=await authRun(c=>c.auth.signInWithOAuth({provider, options:{redirectTo:NATIVE_REDIRECT, skipBrowserRedirect:true}}));
+  if(!r||!r.data||!r.data.url) return;
+  AUTH.msg={t:'ok', text:'Finish signing in with Google, then you’ll come straight back here.'}; renderAuth();
+  try{ await B.open({url:r.data.url, presentationStyle:'popover'}); }
+  catch(e){ AUTH.msg={t:'err', text:'Couldn’t open Google sign-in. Check your connection and try again.'}; renderAuth(); }
+}
+async function nativeAuthReturn(url){
+  if(!url||url.indexOf(NATIVE_REDIRECT)!==0) return;
+  try{ const B=window.Capacitor.Plugins.Browser; if(B) await B.close(); }catch(e){}
+  if(!AUTH.configured) return;
+  const u=new URL(url.replace(/^postmarkapp:\/\//,'https://app/'));
+  const q=u.searchParams, h=new URLSearchParams(u.hash.replace(/^#/,''));
+  const fail=q.get('error_description')||h.get('error_description');
+  try{
+    const c=await supaClient(); let out=null;
+    if(fail) throw new Error(fail);
+    if(q.get('code')) out=await c.auth.exchangeCodeForSession(q.get('code'));
+    else if(h.get('access_token')) out=await c.auth.setSession({access_token:h.get('access_token'), refresh_token:h.get('refresh_token')});
+    if(out&&out.error) throw out.error;
+  }catch(e){ AUTH.busy=false; AUTH.msg={t:'err', text:'Google sign-in didn’t finish. Try again, or use your email and a password.'}; if(!$('#auth').classList.contains('on')) openAuth('in'); AUTH.msg={t:'err', text:'Google sign-in didn’t finish. Try again, or use your email and a password.'}; renderAuth(); }
+}
+try{ if(NATIVE && window.Capacitor.Plugins.App){ const A=window.Capacitor.Plugins.App;
+  A.addListener('appUrlOpen', ev=>nativeAuthReturn(ev&&ev.url));
+  A.getLaunchUrl&&A.getLaunchUrl().then(r=>r&&r.url&&nativeAuthReturn(r.url)).catch(()=>{}); } }catch(e){}
 async function authRun(fn){
   if(!AUTH.configured){ AUTH.msg={t:'setup', text:'Sign-in isn’t connected yet, so nothing was sent. Your passport is still saved on this device.'}; return renderAuth(); }
   AUTH.busy=true; AUTH.msg=null; renderAuth();
@@ -8358,6 +8388,7 @@ $('#auth').addEventListener('click', async e=>{
   const pv=e.target.closest('[data-prov]'); if(pv){ const provider=pv.dataset.prov;
     if(AUTH.configured && provider==='google' && !CFG.googleSignIn){ AUTH.msg={t:'setup', text:'Google sign-in is coming soon. For now, use your email and a password.'}; return renderAuth(); }
     saveState();
+    if(NATIVE) return nativeOAuth(provider);
     return authRun(c=>c.auth.signInWithOAuth({provider, options:{redirectTo:location.origin+location.pathname}})); }
 });
 $('#auth').addEventListener('submit', async e=>{

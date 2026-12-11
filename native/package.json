@@ -5,13 +5,14 @@
   "description": "Postmark for iPhone and Android, built with Capacitor from the web app in the folder above.",
   "scripts": {
     "build:web": "node scripts/build-web.mjs",
-    "sync": "npm run build:web && npx cap sync",
+    "sync": "npm run build:web && npx cap sync && node scripts/deep-links.mjs",
     "ios": "npm run sync && npx cap open ios",
     "android": "npm run sync && npx cap open android"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
     "@capacitor/app": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@capacitor/geolocation": "^8.0.0",
     "@capacitor/haptics": "^8.0.0",
