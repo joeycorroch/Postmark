@@ -1,5 +1,5 @@
 // Lets the phone hand postmarkapp://auth-callback links back to Postmark, so "Sign in with Google"
-// can finish in the phone's own browser and return to the app. Safe to run again: it only adds what is missing.
+// can finish in the phone's own browser and return to the app, and adds the Android location permissions. Safe to run again: it only adds what is missing.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SCHEME = 'postmarkapp';
@@ -25,6 +25,17 @@ if (existsSync(manifest)) {
     writeFileSync(manifest, xml);
     console.log('deep-links: Android will now open postmarkapp:// links in Postmark.');
   } else console.log('deep-links: Android link already set up.');
+  // "Stamp here" needs the phone's location (Capacitor Geolocation asks for these two permissions).
+  xml = readFileSync(manifest, 'utf8');
+  const perms = ['android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']
+    .filter(p => !xml.includes(`"${p}"`));
+  if (perms.length) {
+    const lines = perms.map(p => `    <uses-permission android:name="${p}" />`).join('\n') + '\n';
+    const at = xml.lastIndexOf('\n', xml.indexOf('<application')) + 1;
+    xml = xml.slice(0, at) + lines + '\n' + xml.slice(at);
+    writeFileSync(manifest, xml);
+    console.log('deep-links: Android location permissions added for "Stamp here".');
+  }
 }
 
 const plist = 'ios/App/App/Info.plist';

@@ -33,7 +33,7 @@ In Xcode, open `ios/App/App/Info.plist` and add:
 | `NSPhotoLibraryUsageDescription` | Choose travel photos to add to your passport. Postmark reads where each was taken to file it under the right city. |
 | `NSCameraUsageDescription` | Take a photo to add to your passport. |
 
-For Android, `@capacitor/geolocation` adds the location permissions automatically when you run `npx cap sync`.
+For Android, `npm run sync` adds the two location permissions (`ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`) to `AndroidManifest.xml` for you, through `scripts/deep-links.mjs`.
 
 ## Every time you update the app
 ```
