@@ -23,7 +23,7 @@ The app is wrapped with [Capacitor](https://capacitorjs.com), which runs the sam
    npm run sync
    ```
    The last line copies the app in and sets up the Google sign-in return link.
-3. Change `appId` in `native/capacitor.config.json` to your own reverse-domain ID (for example `com.yourname.postmark`) **before** step 2 if you can. It must match the bundle ID you create in App Store Connect.
+3. The app ID is `com.ripplekour.postmark` (in `native/capacitor.config.json`). It is permanent once uploaded to Google Play, and must match the bundle ID you create in App Store Connect.
 
 ## Permissions text (needed or Apple will reject the build)
 In Xcode, open `ios/App/App/Info.plist` and add:
