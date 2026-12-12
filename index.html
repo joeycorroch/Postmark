@@ -71,7 +71,11 @@ html.fresh .empty{border:2px dashed rgba(30,43,51,.14)}
 html.fresh .wnight{opacity:1}
 /* ---------- Fresh world screen ---------- */
 html.fresh #art-world svg.map > g > rect:first-child{fill:transparent!important}
-html.fresh #art-world .land{filter:url(#landRaise)}
+html.fresh #art-world .land{filter:none}
+html.fresh #art-world .landsh path{fill:#1B6E80!important;stroke:none!important}
+html.fresh #art-world .landsh1{opacity:.42}
+html.fresh #art-world .landsh2 path{fill:#5FBF86!important}
+html.fresh #art-world .landsh2{opacity:.9}
 html.fresh #art-world .land path{fill:url(#landW)}
 .wtop{display:flex;align-items:center;gap:8px;margin:14px 16px 0}
 .wtop .wsp{flex:1}
@@ -641,6 +645,8 @@ html.fresh .empty{border:0;border-radius:28px;background:linear-gradient(180deg,
 html.fresh .chip{border-color:transparent}
 
 html.fresh #art-world svg.map>g[filter]{filter:none}
+/* the old scratch-off reveal draws a second, identical copy of the map through a noise mask; in this look it adds nothing you can see, but phones redraw it on every pan */
+html.fresh .art svg.map>g[mask]{display:none}
 .wsearch{flex:none!important;margin:12px 16px 0;height:50px;border:0!important;border-radius:16px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 8px 20px rgba(30,43,51,.12)!important;font-size:15.5px;color:#6B7A82}
 .wsearch .ic{color:#00B062}
 .wpostie{position:absolute;left:4px;bottom:326px;z-index:6;display:flex;align-items:flex-end;gap:8px;padding:0;background:none;text-align:left}
@@ -4675,6 +4681,8 @@ function biomeWrap(lv, inner){
   const sea=sea0+(FR&&lv!=='world'?gratSVG(lv,aff,offs):'')+(FR&&lv==='world'?starsSVG(aff,offs):'')+`<g class="doodle">${dd('sea')}</g>`, landD=FR?'':`<g class="doodle">${dd('land')}</g>`;
   let out=inner; const m=inner.match(/<g class="land"[^>]*>([\s\S]*?)<\/g>/);
   if(m && land){ const id='bc-'+lv; out=inner.replace(m[0], m[0]+`<clipPath id="${id}">${m[1]}</clipPath><g class="biome" clip-path="url(#${id})">${land}</g>`); }
+  /* the world's "raised" land: two offset copies underneath instead of a drop-shadow filter, which phones repaint far too slowly while panning */
+  if(m && FR && lv==='world') out=out.replace(m[0], `<g class="landsh landsh1" transform="translate(0 2)">${m[1]}</g><g class="landsh landsh2" transform="translate(0 .7)">${m[1]}</g>`+m[0]);
   const lastG=out.lastIndexOf('</g>');
   const h=out.match(/<g class="hl"[^>]*>([\s\S]*?)<\/g>/);
   if(h && land){ const id='bh-'+lv; out=out.replace(h[0], h[0]+`<clipPath id="${id}">${h[1]}</clipPath><g class="biome" clip-path="url(#${id})" opacity=".55">${land}</g>`); }
