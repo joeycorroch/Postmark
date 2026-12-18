@@ -723,7 +723,7 @@ body{margin:0;background:var(--surround);color:var(--ink-navy);font-family:var(-
 #phone.short .bcard .bkeys{display:none}
 #phone.short .hint{display:none}
 #phone.short .bcard{padding:12px 14px;gap:8px;margin-bottom:10px}
-body:has(#stage.full){background:var(--map-ocean)}
+body:has(#stage.full){background:linear-gradient(to top,var(--paper-card) var(--sysb,0px),var(--map-ocean) var(--sysb,0px))}
 #phone *{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--stamp-red);outline-offset:2px}
@@ -1601,6 +1601,17 @@ svg .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s e
 .pschips button{padding:6px 12px;border:2px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;background:var(--paper-card)}
 .pschips button.on{background:var(--memory);border-color:var(--memory);color:#fff}
 .pschips button[disabled]{opacity:.45;text-decoration:line-through}
+.pssearch{position:relative;display:flex;align-items:center;gap:8px;margin:12px 20px 4px;height:46px;padding:0 6px 0 14px;border-radius:14px;background:#fff;border:2px solid var(--line);color:var(--ink-soft)}
+.pssearch:focus-within{border-color:var(--memory)}
+.pssearch input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;font:500 15px var(--font-body);color:var(--ink-navy)}
+.pssearch input::-webkit-search-cancel-button{display:none}
+.psx{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.pscountry[hidden],.pschips button[hidden],.psnone[hidden],.psx[hidden]{display:none!important}
+.psnone{margin:18px 0;text-align:center;font-size:13px;color:var(--ink-soft)}
+.psplit{display:flex;gap:10px;margin-top:4px;font-size:11.5px;font-weight:700;opacity:.92}
+.psplit span{display:inline-flex;align-items:center;gap:5px}
+.psplit i{width:8px;height:8px;border-radius:50%;background:#FF6B5B;box-shadow:0 0 0 1.5px #fff}.psplit i.b{background:#3D7BFF}
+.empty b.inl{display:inline;font-size:inherit;margin:0}
 .psfoot{padding:12px 20px 28px;border-top:2px solid var(--line);background:var(--paper-card);display:flex;flex-direction:column;gap:10px}
 .psfoot .fld{flex-direction:row;align-items:center;justify-content:space-between}
 .psfoot .fld input{width:170px}
@@ -2382,6 +2393,15 @@ html.fresh .wnight .wglow{r:6px;opacity:.35;animation:wglo 3s var(--d,0s) ease-i
 try{ if(localStorage.getItem('pm-calm')==='1') document.documentElement.classList.add('calm'); }catch(e){}
 /* ---------- inside the native app (Capacitor): use the phone's own location and haptics ---------- */
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+/* Phone status/navigation bar icons: dark on Postmark's light screens, light only over the dark photo viewer and year review */
+const sysBars=(()=>{ let cur=''; return function(){ if(!NATIVE) return;
+  const dark=!!document.querySelector('#phbox.on,#yir.on'), want=dark?'DARK':'LIGHT'; if(want===cur) return; cur=want;
+  const P=window.Capacitor.Plugins||{};
+  try{ P.SystemBars&&P.SystemBars.setStyle({style:want}).catch(()=>{}); }catch(e){}
+  try{ P.StatusBar&&P.StatusBar.setStyle({style:want}).catch(()=>{}); }catch(e){} }; })();
+if(NATIVE){ addEventListener('DOMContentLoaded',sysBars); setTimeout(sysBars,0); setTimeout(sysBars,1200);
+  document.addEventListener('resume',()=>{ sysBars.call(); });
+  addEventListener('load',()=>{ try{ new MutationObserver(sysBars).observe(document.getElementById('phone'),{attributes:true,subtree:true,attributeFilter:['class']}); }catch(e){} }); }
 (function(){ const G=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Geolocation; if(!G) return;
   const geo={ getCurrentPosition(ok,err,opt){ G.getCurrentPosition({enableHighAccuracy:!!(opt&&opt.enableHighAccuracy), timeout:(opt&&opt.timeout)||15000, maximumAge:(opt&&opt.maximumAge)||0})
       .then(p=>ok({coords:p.coords, timestamp:p.timestamp})).catch(e=>{ const m=String(e&&e.message||''); err&&err({code:/denied|permission|not authori/i.test(m)?1:/timeout/i.test(m)?3:2, message:m}); }); },
@@ -8528,19 +8548,29 @@ addEventListener('online', ()=>{ renderSync(); toast('Back online'); if(SYNC.ref
 addEventListener('offline', ()=>{ if(SYNC.ref) SYNC.status='offline'; renderSync(); toast('You’re offline. Stamps will save on this device.'); });
 
 /* ---------- add places you've been (bulk past visits) ---------- */
-let pastPick=new Set();
-function openPastSheet(){ pastPick=new Set(); renderPastSheet(); $('#pastSheet').classList.add('on'); }
+let pastPick=new Set(), pastQ='';
+function openPastSheet(){ pastPick=new Set(); pastQ=''; renderPastSheet(); $('#pastSheet').classList.add('on'); }
+function filterPast(){ const q=sNorm(pastQ), box=$('#pastSheet'); let shown=0;
+  box.querySelectorAll('.pscountry').forEach(g=>{ const cm=!q||sNorm(g.dataset.cn).includes(q); let n=0;
+    g.querySelectorAll('[data-pp]').forEach(b=>{ const ok=cm||sNorm(b.dataset.nm).includes(q); b.hidden=!ok; if(ok) n++; });
+    g.hidden=!n; shown+=n; });
+  const e=box.querySelector('.psnone'); if(e) e.hidden=!!shown;
+  const x=box.querySelector('.psx'); if(x) x.hidden=!pastQ; }
 function renderPastSheet(){
   const y=$('#pastSheet .pslist')?.scrollTop||0;
   $('#pastSheet').innerHTML=`<div class="mhead"><div><div class="eyebrow" style="color:var(--memory)">Past visits</div><h1>Where have you been?</h1></div><button class="xbtn" id="psClose" aria-label="Close">${L(LU.x,20)}</button></div>
     <p class="pastnote" style="margin:8px 20px 0">Pick the places you visited before Postmark. They’ll get a blue memory stamp in your passport.</p>
-    <div class="pslist">${Object.keys(COUNTRIES).map(c=>`<div class="pscountry"><b>${miniFlag(c)}${COUNTRIES[c].name}</b><div class="pschips">${COUNTRIES[c].cities.map(id=>`<button data-pp="${id}" class="${pastPick.has(id)?'on':''}" ${visited[id]?'disabled':''}>${CITIES[id].name}${visited[id]?' (stamped)':''}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="pssearch">${L(LU.search||LU.map,18)}<input type="search" id="psQ" placeholder="Search a city or country" aria-label="Search a city or country" autocomplete="off" enterkeyhint="search" value="${esc(pastQ)}"><button class="psx" id="psX" aria-label="Clear search" hidden>${L(LU.x,16)}</button></div>
+    <div class="pslist">${Object.keys(COUNTRIES).map(c=>`<div class="pscountry" data-cn="${esc(COUNTRIES[c].name)}"><b>${miniFlag(c)}${COUNTRIES[c].name}</b><div class="pschips">${COUNTRIES[c].cities.map(id=>`<button data-pp="${id}" data-nm="${esc(CITIES[id].name)}" class="${pastPick.has(id)?'on':''}" ${visited[id]?'disabled':''}>${CITIES[id].name}${visited[id]?' (stamped)':''}</button>`).join('')}</div></div>`).join('')}<p class="psnone" hidden>No matching places yet. Try another spelling, or the country name.</p></div>
     <div class="psfoot"><label class="fld">Roughly when?<input type="month" id="psWhen" max="${today().slice(0,7)}" value="${today().slice(0,4)-1}-01"></label>
       <button class="btn blue big" id="psSave" ${pastPick.size?'':'disabled'}>${L(LU.cal,18)}${pastPick.size?`Add ${pastPick.size} past ${pastPick.size===1?'visit':'visits'}`:'Pick some places'}</button></div>`;
-  $('#pastSheet .pslist').scrollTop=y;
+  filterPast(); $('#pastSheet .pslist').scrollTop=y;
 }
+$('#pastSheet').addEventListener('input', e=>{ if(e.target.id!=='psQ') return; pastQ=e.target.value; filterPast(); $('#pastSheet .pslist').scrollTop=0; });
+$('#pastSheet').addEventListener('keydown', e=>{ if(e.target.id==='psQ' && e.key==='Enter') e.target.blur(); });
 $('#pastSheet').addEventListener('click', e=>{
   if(e.target.closest('#psClose')){ $('#pastSheet').classList.remove('on'); return; }
+  if(e.target.closest('#psX')){ pastQ=''; const i=$('#psQ'); i.value=''; filterPast(); i.focus(); return; }
   const b=e.target.closest('[data-pp]'); if(b){ const id=b.dataset.pp; pastPick.has(id)?pastPick.delete(id):pastPick.add(id); const w=$('#psWhen').value; renderPastSheet(); $('#psWhen').value=w; tone(0,'triangle',740,.05,.07); return; }
   if(e.target.closest('#psSave') && pastPick.size){
     const m=$('#psWhen').value||String(today().slice(0,4)-1)+'-01', d = m>=today().slice(0,7) ? today() : m+'-01', n=pastPick.size;
@@ -8584,10 +8614,10 @@ function guestNagHTML(){ if(!isGuest()) return ''; const n=Object.keys(visited).
 let PTAB='stamps'; try{ PTAB=localStorage.getItem('pm-ptab')||'stamps'; }catch(e){}
 const PTABS=[['stamps','Stamps','stamp','#FF6B5B'],['memories','Memories','cal','#3D7BFF'],['photos','Photos','camera','#14B8D9'],['collect','Collect','star','#F5A700'],['play','Play','play','#00C56E'],['me','Me','',"#1E2B33"]];
 function passHeadHTML(nc,nm){ const nSt=Object.keys(visited).length, nC=Object.keys(COUNTRIES).filter(c=>COUNTRIES[c].cities.some(k=>visited[k])).length, nG=Object.keys(COUNTRIES).filter(c=>done(c)).length, st=streakNow();
-  const given=String((AVA.bio&&AVA.bio.given)||'').trim().split(/\s+/)[0], cnt={stamps:nc, memories:nm, photos:photos.length, collect:Object.keys(eventStamps).length+doneSets().length, play:Object.values(GST).reduce((n,x)=>n+(x.p||0),0)};
+  const given=String((AVA.bio&&AVA.bio.given)||'').trim().split(/\s+/)[0], cnt={stamps:nSt, memories:nm, photos:photos.length, collect:Object.keys(eventStamps).length+doneSets().length, play:Object.values(GST).reduce((n,x)=>n+(x.p||0),0)};
   return `<div class="phead pfun"><div class="pcov2">
       <button class="pav" id="editAv2" aria-label="Edit your passport photo">${avatarSVG(AVA,84)}</button>
-      <div class="pct"><small>${L(LU.stamp,12,2.6)}Passport</small><h1>${given?esc(given)+'’s':'Your'} passport</h1><div class="pbig"><b>${nSt}</b><span>stamp${nSt===1?'':'s'}</span></div></div>
+      <div class="pct"><small>${L(LU.stamp,12,2.6)}Passport</small><h1>${given?esc(given)+'’s':'Your'} passport</h1><div class="pbig"><b>${nSt}</b><span>stamp${nSt===1?'':'s'}</span></div>${nSt?`<div class="psplit"><span><i class="r"></i>${nc} verified</span><span><i class="b"></i>${nm} ${nm===1?'memory':'memories'}</span></div>`:''}</div>
       <button class="sndbtn" id="sndBtn" aria-label="Sound settings">${L(SND.quiet?LU.moon:(soundOn||SND.music)?LU.vol:LU.mute,20)}</button>
       <div class="pmini"><span>${GLOBE_I}${nC} ${nC===1?'country':'countries'}</span><span>${FLAME_I}${st} day streak</span><span>${L(LU.star,14)}${nG} gold</span></div></div>
     <nav class="ptiles" aria-label="Passport sections">${PTABS.map(([id,lab,ic,col])=>`<button data-ptab="${id}" class="${PTAB===id?'on':''}" style="--tc:${col}" aria-pressed="${PTAB===id}"><span class="ti">${id==='me'?avatarSVG(AVA,30):L(LU[ic],22,2.4)}</span><b>${lab}</b>${cnt[id]!=null?`<em>${cnt[id]}</em>`:''}</button>`).join('')}</nav></div>`; }
@@ -8596,14 +8626,14 @@ function renderPassport(){ saveState();
   const cs = Object.keys(COUNTRIES).filter(c=>vgot(c).length);
   const nc = Object.keys(CITIES).filter(id=>visited[id]&&verified[id]).length;
   const nm = Object.keys(CITIES).filter(isPast).length;
-  const head = cs.length ? `${cs.length} ${cs.length>1?'countries':'country'} and ${nc} ${nc>1?'cities':'city'} stamped on the spot.` : (nm?'No on-the-spot stamps yet.':'No stamps yet.');
-  const jump = Object.keys(visited).length ? `<nav class="pjump" aria-label="Passport sections"><button data-jump="#pStamps"><i class="r"></i>Stamps <b>${nc}</b></button><button data-jump="#pMem"><i class="b"></i>Memories <b>${nm}</b></button><button data-jump="#pCol">Collections</button><button data-jump="#pEv">Events</button><button data-jump="#pAni">Animals</button><button data-jump="#pRew">Rewards</button></nav>` : '';
+  const head = cs.length ? `${cs.length} ${cs.length>1?'countries':'country'} and ${nc} ${nc>1?'cities':'city'} stamped on the spot.` : (nm?'No verified stamps yet.':'No stamps yet.');
+  const jump = Object.keys(visited).length ? `<nav class="pjump" aria-label="Passport sections"><button data-jump="#pStamps"><i class="r"></i>Verified <b>${nc}</b></button><button data-jump="#pMem"><i class="b"></i>Memories <b>${nm}</b></button><button data-jump="#pCol">Collections</button><button data-jump="#pEv">Events</button><button data-jump="#pAni">Animals</button><button data-jump="#pRew">Rewards</button></nav>` : '';
   $('#passport').className = 'cover-'+cover;
   $('#passport').innerHTML = `<div id="pscroll" data-pt="${PTAB}">${passHeadHTML(nc,nm)}
   ${guestNagHTML()}
   <div class="pgrp" data-g="stamps">
   ${stampLogHTML()}
-  ${cs.length?'':nm?`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>No on-the-spot stamps yet</b><p>Your ${nm} past ${nm>1?'visits are':'visit is'} on your memory page below. Stamp a city while you’re there to fill these pages with red landmark stamps.</p><div class="erow"><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button><button class="btn blue" data-jump="#pMem">See memories</button></div></div>`:`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>Your passport is empty</b><p>Every city you visit earns a stamp. Pick a place on the map and mark it as visited.</p><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button></div>`}
+  ${cs.length?'':nm?`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>No verified stamps yet</b><p>Your ${nm} past ${nm>1?'visits count':'visit counts'} as blue memory ${nm>1?'stamps':'stamp'}. When you arrive somewhere new, tap <b class="inl">Stamp here</b> to earn a red verified stamp.</p><div class="erow"><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button><button class="btn blue" data-jump="#pMem">See memories</button></div></div>`:`<div class="empty"><div class="wvav">${avatarSVG(AVA,110)}</div><b>Your passport is empty</b><p>Every city you visit earns a stamp. Pick a place on the map and mark it as visited.</p><button class="btn navy" id="goMap">${L(LU.map,18)}Open the map</button></div>`}
   <div class="pcards" id="pStamps">${cs.map(c=>{const K=COUNTRIES[c], vs=vgot(c), n=vs.length, g=n>=goldNeed(c), mem=K.cities.filter(isPast), lock=K.cities.filter(k=>!visited[k]);
     const order=[...vs,...mem,...lock], open=pExp.has(c)||order.length<=6, shown=open?order:order.slice(0,5), more=order.length-shown.length;
     return `<section class="pcard ${g?'gold':''}">
@@ -8721,6 +8751,13 @@ function tab0(t){ if(t!==curTab){ curTab=t; SFX.swish(); AMB.apply(); }
 }
 $('#tMap').onclick=()=>tab('map'); $('#tPass').onclick=()=>tab('passport'); $('#tTrips').onclick=()=>tab('trips'); $('#tFriends').onclick=()=>tab('friends');
 
+/* ---------- system bars: real inset sizes (Capacitor injects --safe-area-inset-*; browsers give env()) ---------- */
+function sysInsets(){ let pr=document.getElementById('insetProbe');
+  if(!pr){ pr=document.createElement('div'); pr.id='insetProbe'; pr.setAttribute('aria-hidden','true');
+    pr.style.cssText='position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none;padding-top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))';
+    document.body.appendChild(pr); }
+  const cs=getComputedStyle(pr), cap=v=>Math.min(120,Math.max(0,parseFloat(v)||0));
+  return {t:cap(cs.paddingTop), b:cap(cs.paddingBottom)}; }
 /* ---------- fit the 390×844 canvas to the viewer ---------- */
 function fit(){
   const st=$('#stage'), ph=$('#phone');
@@ -8732,9 +8769,14 @@ function fit(){
     let s=vw/390, H=vh/s;
     /* always edge to edge; on shorter screens the bottom panel slims down so map pins stay clear of it */
     ph.classList.toggle('short', H<800);
+    /* Android draws the app edge to edge: keep the canvas clear of the 3-button / gesture bar (and an unusually tall status bar) */
+    const ins=sysInsets(), top=Math.max(0, ins.t-50*s), bot=ins.b;
+    H=(vh-top-bot)/s; ph.classList.toggle('short', H<800);
+    document.documentElement.style.setProperty('--sysb', bot+'px');
+    ph.style.marginTop=((top-bot)/2).toFixed(1)+'px';
     ph.style.height=H.toFixed(1)+'px'; ph.style.setProperty('--s', s.toFixed(4)); ph.classList.remove('bare'); return;
   }
-  ph.style.height=''; ph.classList.remove('short');
+  ph.style.height=''; ph.style.marginTop=''; document.documentElement.style.setProperty('--sysb','0px'); ph.classList.remove('short');
   const cs=getComputedStyle(st);
   const w=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight), h=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   const roomy = w>=560 && h>=700, pad = roomy ? 20 : 4;
@@ -8742,6 +8784,9 @@ function fit(){
   ph.style.setProperty('--s', s.toFixed(4)); ph.classList.toggle('bare', !roomy);
 }
 addEventListener('resize', ()=>{ fit(); if(typeof level!=='undefined' && level==='world' && $('#wpan')) $('#art-world').innerHTML=artHTML('world'); }); addEventListener('orientationchange', fit); if(window.visualViewport) visualViewport.addEventListener('resize', fit); fit();
+/* the native inset values can arrive just after start-up: re-fit when they do */
+[250,900,2500].forEach(t=>setTimeout(fit,t));
+try{ let lastIns=''; new MutationObserver(()=>{ const i=JSON.stringify(sysInsets()); if(i!==lastIns){ lastIns=i; fit(); } }).observe(document.documentElement,{attributes:true,attributeFilter:['style']}); }catch(e){}
 
 try{ if(localStorage.getItem('pm-pal')!=='classic') document.documentElement.classList.add('bright','fresh'); }catch(e){ document.documentElement.classList.add('bright','fresh'); }
 loadLocalState();

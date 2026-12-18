@@ -51,3 +51,9 @@ In Xcode: choose your team under Signing & Capabilities, pick â€œAny iOS Deviceâ
 - Terms of use: `https://postmark-lyart.vercel.app/terms.html`
 - Privacy labels: Email (account), Precise location (app functionality, not linked to tracking), Photos (app functionality), User content (postcards)
 - Age rating questionnaire, description, keywords and support URL
+
+## Version 4 (1.0.3): system bars
+
+- `capacitor.config.json` sets `SystemBars` to `insetsHandling: "css"` and `style: "LIGHT"` (dark status-bar and navigation-bar icons on Postmark's light screens).
+- The web app reads the real bar sizes (`--safe-area-inset-*`, falling back to `env(safe-area-inset-*)`) and keeps the tab bar and bottom buttons clear of Android's 3-button or gesture bar.
+- Capacitor core, Android, iOS and CLI are now `^8.6.0` for the newer edge-to-edge fixes: run `npm install` in `native` before `npm run android`.
